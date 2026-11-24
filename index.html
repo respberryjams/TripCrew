@@ -238,16 +238,8 @@
     @media (max-width: 720px) {
       html { -webkit-tap-highlight-color: transparent; }
       body { overscroll-behavior-y: none; font-size: 16.5px; }
-      .bar-top { padding-block: 10px; gap: 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; }
-      .bar-top .brand { grid-column: 1; margin: 0; }
-      .brand small { max-width: 100%; }
-      #btnSyncNow { grid-column: 2; padding-inline: 10px; }
-      #btnShareLink { grid-column: 3; padding-inline: 10px; }
-      #btnEdit { grid-column: 4; padding-inline: 10px; }
-      .trip-select { grid-column: 1 / -1; width: 100%; min-height: 44px; font-size: 16px; border-radius: 12px; }
-      .top-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
       .brand h1 { font-size: 1.25rem; }
-      .brand small { font-size: .72rem; }
+      .brand small { font-size: .72rem; max-width: 100%; }
       .shield { width: 32px; height: 32px; }
       .bar .btn { min-height: 40px; border-radius: 12px; font-size: .85rem; }
       main { padding-block: 14px 124px; gap: 14px; }
@@ -441,7 +433,8 @@
 
 
     /* ---------- v2 header ---------- */
-    .hdr { display: flex; align-items: center; gap: 10px; padding-block: 10px 8px; }
+    .hdr { display: flex; align-items: flex-start; gap: 10px; padding-block: 10px 8px; flex-wrap: wrap; }
+    .hdr-act { padding-top: 1px; }
     .hdr .brand { flex: 1 1 auto; min-width: 0; margin: 0; }
     .hdr .brand h1 { font-size: 1.5rem; }
     .hdr .brand small { max-width: 100%; }

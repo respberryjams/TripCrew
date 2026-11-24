@@ -182,7 +182,7 @@
       .c-menu { left: 0; right: auto; width: 100%; max-width: 260px; }
     }
     @media (max-width: 620px) {
-      .pack.edit li > .c-drop { grid-column: 2; }
+      .pack li.editrow > .c-drop { grid-column: 2; }
     }
 
     .who-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--accent-soft); color: var(--ink); padding: 10px 14px; border-radius: 12px; margin-bottom: 12px; }
@@ -210,13 +210,13 @@
     .field { display: grid; gap: 4px; min-width: 0; }
     .field > span { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
     .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
-    .pack.edit li { grid-template-columns: 28px minmax(0, 1fr) minmax(120px, 200px) auto; align-items: start; }
-    .pack.edit .it { display: grid; gap: 6px; }
+    .pack li.editrow { grid-template-columns: 28px minmax(0, 1fr) minmax(120px, 200px) auto; align-items: start; background: var(--accent-soft); border-radius: 3px; }
+    .pack li.editrow .it { display: grid; gap: 6px; }
     @media (max-width: 620px) {
-      .pack.edit li { grid-template-columns: 28px minmax(0, 1fr); }
-      .pack.edit li > * { grid-column: 2; }
-      .pack.edit li > .tick { grid-column: 1; grid-row: 1; }
-      .pack.edit li > .btn.danger { justify-self: end; }
+      .pack li.editrow { grid-template-columns: 28px minmax(0, 1fr); }
+      .pack li.editrow > * { grid-column: 2; }
+      .pack li.editrow > .tick { grid-column: 1; grid-row: 1; }
+      .pack li.editrow > .btn.danger { justify-self: end; }
     }
     .pack .it input[type=text] { grid-column: auto !important; }
     .addbar { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
@@ -584,6 +584,117 @@
       main.fade > *, .menu, .who-modal, .who-card, .toast, .msg { animation: none !important; }
       * { transition: none !important; }
     }
+
+    /* summary dashboard cards: riveted-strip family, matching .stats */
+    .rd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 14px; text-align: center; border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; }
+    .rd-grid > div { padding: 10px 6px; }
+    .rd-grid > div + div { border-left: 1px solid var(--line-strong); }
+    .rd-grid b { display: block; font: 800 1.5rem var(--display); color: var(--accent); }
+    .rd-grid span { font-size: .74rem; color: var(--mute); }
+    .crew { display: flex; flex-wrap: wrap; gap: 14px; }
+    .cm { display: grid; justify-items: center; gap: 4px; font-size: .78rem; cursor: pointer; min-width: 48px; }
+    .cm .mav { width: 42px; height: 42px; font-size: 1.1rem; position: relative; border-radius: 4px; }
+    .ldot { position: absolute; right: -3px; bottom: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--ok); border: 2px solid var(--surface); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 50% { opacity: .45; } }
+    .chat-peek { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-top: 14px; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 3px; cursor: pointer; }
+    .today { border-top: 3px solid var(--sign); }
+
+    .seg { display: inline-flex; gap: 2px; padding: 3px; margin: 2px 0 10px; border: 1px solid var(--line-strong); border-radius: 3px; }
+    .seg button { border: 0; padding: 6px 14px; border-radius: 2px; background: none; color: var(--ink); font: 700 .85rem var(--body); cursor: pointer; transition: background-color .15s, color .15s; }
+    .seg button.on { background: var(--sign); color: #1a0f06; }
+
+    .wx { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.2; white-space: nowrap; }
+    .wx-alert { margin-bottom: 12px; padding: 10px 12px; border-left: 4px solid var(--sign); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 3px; display: grid; gap: 4px; font-weight: 600; font-size: .92rem; }
+
+    /* weather cards: same chrome-and-rail family as the rest of the app, condition shown by icon + rail, not a mood wash */
+    .wxrow { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 10px; margin: 0 -2px; scrollbar-width: thin; }
+    .wxc { flex: 0 0 min(78%, 230px); scroll-snap-align: start; display: grid; gap: 8px; align-content: start; padding: 14px; border-radius: 4px; border: 1px solid var(--line-strong); border-top: 3px solid var(--line-strong); background: var(--surface); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+    .wxc.wx-sun { border-top-color: var(--amber); }
+    .wxc.wx-cloud { border-top-color: var(--mute); }
+    .wxc.wx-rain { border-top-color: #4a90e2; }
+    .wxc.wx-storm { border-top-color: var(--red); }
+    .wx-h { display: flex; justify-content: space-between; align-items: baseline; font: 800 1rem var(--display); }
+    .wx-h span { font-size: .8rem; color: var(--mute); }
+    .wx-pl { font-size: .85rem; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wx-main { display: flex; align-items: center; gap: 12px; }
+    .wx-ic { font-size: 2.6rem; line-height: 1; }
+    .wx-t { display: grid; line-height: 1.05; }
+    .wx-t b { font: 900 2.2rem var(--display); }
+    .wx-t small { font-size: .8rem; color: var(--mute); }
+    .wx-rb { height: 10px; position: relative; border-radius: 2px; background: var(--track); overflow: hidden; }
+    .wx-rb::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), var(--surface) calc(10% - 2px) 10%); }
+    .wx-rb i { display: block; height: 100%; border-radius: 0; background: #4a90e2; transition: width .4s ease; }
+    .wx-rain { display: grid; gap: 4px; font-size: .82rem; font-weight: 600; }
+    .wx-sub { font-size: .82rem; color: var(--mute); min-height: 1em; }
+    .wx-links { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--line-strong); }
+    .wl { padding: 5px 9px; border-radius: 2px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: 700 .74rem var(--body); text-decoration: none; transition: background-color .15s, transform .12s; }
+    .wl:hover { background: var(--accent-soft); }
+    .wl:active { transform: scale(.95); }
+
+    /* chat v3 */
+    .bellbtn { margin-left: auto; flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); font-size: 1.1rem; cursor: pointer; }
+    .pinbar { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 8px; padding: 7px 12px; border-left: 4px solid var(--sign); border-radius: 3px; background: var(--accent-soft); font-size: .88rem; }
+    .pinbar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .typing { flex: none; min-height: 1.2em; padding: 3px 4px 0; font-size: .78rem; font-style: italic; color: var(--mute); }
+    .dsep.sys { font-size: .72rem; opacity: .85; max-width: 92%; text-align: center; }
+    .mq { margin-bottom: 4px; padding: 4px 8px; border-left: 3px solid rgba(0,0,0,.35); border-radius: 3px; background: rgba(0,0,0,.08); font-size: .8rem; display: grid; }
+    .mq span { opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mimg { display: block; max-width: 100%; width: 220px; max-height: 260px; object-fit: cover; border-radius: 8px; margin: 2px 0 4px; cursor: zoom-in; }
+    .mloc { display: inline-block; margin: 2px 0; padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.12); font-weight: 700; text-decoration: none; }
+    .mention { font-weight: 800; color: #1d6fd1; }
+    .msg.me .mention { color: #1a0f06; text-decoration: underline; }
+    .msg.mentioned { box-shadow: 0 0 0 2px #1d6fd1; }
+    .rxs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .rx { padding: 1px 7px; border-radius: 99px; border: 1px solid rgba(0,0,0,.25); background: rgba(255,255,255,.45); color: inherit; font: 700 .75rem var(--body); cursor: pointer; }
+    .rx.mine { border-color: #1d6fd1; background: rgba(29,111,209,.2); }
+    .rxpick { display: flex; gap: 2px; margin-top: 6px; padding: 3px; border-radius: 99px; background: rgba(255,255,255,.55); width: max-content; max-width: 100%; }
+    .rxpick button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; font-size: 1.25rem; cursor: pointer; }
+    .qchip.act { background: var(--accent-soft); border-color: var(--sign); }
+    .mchip { width: auto !important; padding: 0 10px; font: 700 .8rem var(--body) !important; color: var(--accent); }
+    .lightbox { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(0,0,0,.88); cursor: zoom-out; }
+    .lightbox[hidden] { display: none; }
+    .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 6px; }
+
+    /* convoy radio */
+    .bellbtn + .bellbtn { margin-left: 6px; }
+    .vlab { font: 700 .72rem var(--body); opacity: .8; margin-bottom: 2px; }
+    .maud { display: block; width: 220px; max-width: 100%; height: 40px; }
+    .radio { position: fixed; inset: 0; z-index: 55; display: grid; place-items: end center; padding: 12px; background: rgba(8,5,3,.6); }
+    .radio[hidden] { display: none; }
+    .rcard { width: min(100%, 440px); max-height: 88vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--line-strong); border-top: 4px solid var(--sign); border-radius: 14px; padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.55); animation: rise .25s ease-out both; }
+    .rhead { display: flex; justify-content: space-between; align-items: center; font-size: 1.1rem; }
+    .rstage { display: grid; place-items: center; margin: 14px 0 8px; }
+    .ptt { width: 168px; height: 168px; border-radius: 50%; border: 0; display: grid; place-items: center; align-content: center; gap: 4px; font-size: 3rem; color: #1a0f06; background: radial-gradient(circle at 35% 30%, #ffb36b, #ff6a13 70%); box-shadow: 0 10px 0 #b8410a, 0 16px 30px rgba(0,0,0,.35); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform .08s, box-shadow .08s; }
+    .ptt span { font: 800 .85rem var(--body); }
+    .ptt:active, .ptt.rec { transform: translateY(6px); box-shadow: 0 4px 0 #b8410a, 0 8px 16px rgba(0,0,0,.3); }
+    .ptt.rec { background: radial-gradient(circle at 35% 30%, #ff8a8a, #e02424 70%); box-shadow: 0 4px 0 #8a1010, 0 0 0 10px rgba(224,36,36,.2); animation: pulse 1.2s infinite; }
+    .rstat { text-align: center; font: 700 .95rem var(--body); min-height: 1.3em; color: var(--mute); }
+    .rstat.rec, .rstat.err { color: #e02424; }
+    .rstat.ok { color: #2fbf71; }
+    .rauto { display: flex; gap: 8px; align-items: center; font-size: .88rem; margin: 8px 0; }
+    .rclip { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+    .rclip audio { max-width: 180px; height: 36px; }
+
+    /* ---------- member ID cards ---------- */
+    .idcard { position: relative; overflow: hidden; background: linear-gradient(160deg, var(--bar-2), var(--bar)); color: var(--on-bar); border: 1px solid rgba(243,234,217,.18); border-radius: 4px; padding: 18px 16px 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 14px 24px -20px rgba(0,0,0,.7); }
+    .idcard::before, .idcard::after { content: ""; position: absolute; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: #0e0b09; box-shadow: inset 0 1px 1px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.1); }
+    .idcard::before { left: 9px; } .idcard::after { right: 9px; }
+    .idpen { position: absolute; top: 10px; right: 26px; color: rgba(243,234,217,.65); }
+    .idpen:hover { color: var(--sign); background: rgba(243,234,217,.1); }
+    .idtop { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+    .idtop .av { width: 52px; height: 52px; font-size: 1.4rem; flex: none; border-radius: 4px; }
+    .idwho { display: grid; min-width: 0; }
+    .idwho b { font: 800 1.15rem var(--display); letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .idbike { font-size: .82rem; color: rgba(243,234,217,.65); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .idplate { flex: none; margin-left: auto; padding: 4px 8px; border-radius: 2px; border: 1px solid #2a2118; font: 800 .82rem var(--display); letter-spacing: .04em; color: #1a0f06; background: #f3ead9; }
+    .idmid { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .idrole { padding: 2px 9px; border-radius: 2px; background: var(--sign); color: #1a0f06; font: 700 .78rem var(--body); }
+    .idcard .meter { background: rgba(243,234,217,.14); }
+    .idcard .fuelnote { color: rgba(243,234,217,.65); }
+
+    /* ---------- trip recap ---------- */
+    .reccard { width: min(100%, 460px); }
+    .recapcv { width: 100%; display: block; border-radius: 10px; background: var(--bar); }
   </style>
 </head>
 <body>
@@ -628,6 +739,9 @@
   <div class="wrap"><main id="main" aria-live="polite"></main></div>
   <nav class="bnav" id="bnav" aria-label="Main menu"></nav>
   <div class="toast" id="toast" hidden role="status"></div>
+  <div class="lightbox" id="lightbox" hidden data-closezoom="1"><img id="lbImg" alt=""></div>
+  <div class="radio" id="radio" hidden></div>
+  <div class="radio" id="recap" hidden></div>
   <div class="who-modal" id="whoModal" hidden role="dialog" aria-modal="true" aria-labelledby="whoTitle"><div class="who-card" id="whoCard"></div></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -811,8 +925,7 @@
         flushing: null,
         es: null,
         pendingRender: false,
-        lastSyncTimeStr: '',
-        notifyReady: false
+        lastSyncTimeStr: ''
       };
       try { S.imported = JSON.parse(store.get('konvoi.trips') || '[]'); } catch (e) { S.imported = []; }
       try { S.state = JSON.parse(store.get('konvoi.state') || '{}'); } catch (e) { S.state = {}; }
@@ -1120,27 +1233,6 @@
         S.imported.forEach(function (x) { writeTripSections(x.id, null, x.data); });
         if (S.hideSample) queueWrite('meta/hideSample', true);
       }
-      function notifyPackChanges(prevState) {
-        /* Bagitahu bila ahli LAIN tick barang packing (bukan tick sendiri).
-           Lompat notification pada sync pertama sesi ni (elak spam masa app baru bukak). */
-        if (!S.notifyReady) { S.notifyReady = true; return; }
-        var me = String(S.who || '').toLowerCase();
-        var msgs = [];
-        trips().forEach(function (t) {
-          var names = memberNames(t);
-          if (!names.length) return;
-          t.pack.forEach(function (p) {
-            names.forEach(function (nm) {
-              if (nm.toLowerCase() === me) return;
-              var k = packMemberKey(p.uid, nm);
-              if (!prevState[k] && S.state[k]) msgs.push(nm + ' tick ' + p.item);
-            });
-          });
-        });
-        if (!msgs.length) return;
-        if (msgs.length === 1) toast('✅ ' + msgs[0]);
-        else toast('✅ ' + msgs.length + ' kemaskini packing (' + msgs.slice(0, 2).join(', ') + (msgs.length > 2 ? ', ...' : '') + ')');
-      }
       function onRemote() {
         S.online = true;
         S.lastSyncTimeStr = fmtClock();
@@ -1151,9 +1243,7 @@
           store.set(sk, '1');
           if (isEmptyObj(R)) { seedFromLocal(); renderHeader(); return; }
         }
-        var prevState = S.state;
         rebuildFromR();
-        notifyPackChanges(prevState);
         rerenderSoft();
       }
 
@@ -1339,20 +1429,8 @@
       }
 
       /* ---------- views ---------- */
-      function updateAppBadge() {
-        /* Badge nombor kat icon app (macam WhatsApp) bila app di-install sebagai PWA.
-           Cuma jalan selagi app/tab masih hidup dalam memori — tak boleh update bila
-           app betul-betul ditutup/phone tidur lama (tiada push server). */
-        try {
-          if (!('setAppBadge' in navigator)) return;
-          var n = chatUnread();
-          if (n > 0) navigator.setAppBadge(n);
-          else if ('clearAppBadge' in navigator) navigator.clearAppBadge();
-          else navigator.setAppBadge(0);
-        } catch (e) {}
-      }
       function renderHeader() {
-        updateAppBadge();
+        if (typeof updateTitle === 'function') updateTitle();
         var t = trip() || { data: { days: [], members: [] } };
         var badge = $('syncBadge'), badgeTxt = $('syncBadgeTxt');
         if (badge && badgeTxt) {
@@ -1365,7 +1443,7 @@
             badgeTxt.textContent = 'Offline' + (pend ? ' · ' + pend + ' pending' : '');
           }
         }
-        $('subtitle').textContent = (t.data.days.length ? t.data.days.length + ' days · ' + t.data.members.length + ' members' + (t.data.days[0].date ? ' · ' + fmtDate(t.data.days[0].date) : '') : 'Group trip planner');
+        $('subtitle').textContent = (t.data.days.length ? t.data.members.length + ' riders, ' + t.data.days.length + '-day ride' + (t.data.days[0].date ? ', departs ' + fmtDate(t.data.days[0].date) : '') : 'Group trip planner');
         var sh = $('btnShareLink'); if (sh) sh.title = 'Copy room link (' + roomId + ')';
         $('tripSel').innerHTML = trips().map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === S.tripId ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('');
         var IC = {
@@ -1391,6 +1469,51 @@
         var own = function (x) { var p = String(x.stay || '').split(','); return p.length > 1 ? p[p.length - 1].trim() : ''; };
         return own(d) || t.days.map(own).filter(Boolean)[0] || '';
       }
+      /* ---------- live weather (Open-Meteo, no key) ---------- */
+      var WX = {};
+      var WX_ICON = function (c) { return c === 0 ? '☀️' : c <= 2 ? '🌤️' : c === 3 ? '☁️' : c <= 48 ? '🌫️' : c <= 57 ? '🌦️' : c <= 67 ? '🌧️' : c <= 77 ? '🌨️' : c <= 82 ? '🌧️' : c >= 95 ? '⛈️' : '🌦️'; };
+      function wxLoad(place) {
+        if (!place || WX[place]) return;
+        WX[place] = { st: 'loading' };
+        var parts = place.split(',').map(function (x) { return x.trim(); }).filter(Boolean), tries = [place].concat(parts.slice().reverse());
+        var geo = function (i) {
+          if (i >= tries.length) return Promise.reject(new Error('nf'));
+          return fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(tries[i]))
+            .then(function (r) { return r.json(); })
+            .then(function (j) { return j && j.results && j.results[0] ? j.results[0] : geo(i + 1); });
+        };
+        geo(0).then(function (g) {
+          return fetch('https://api.open-meteo.com/v1/forecast?latitude=' + g.latitude + '&longitude=' + g.longitude +
+            '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max&timezone=auto&forecast_days=16')
+            .then(function (r) { return r.json(); })
+            .then(function (j) { if (!j || !j.daily) throw new Error('nd'); WX[place] = { st: 'ok', daily: j.daily, lat: g.latitude, lng: g.longitude }; });
+        }).catch(function () { WX[place] = { st: 'err' }; }).then(function () { if (S.tab === 'summary') rerenderSoft(); });
+      }
+      function wxDay(place, date) {
+        var w = WX[place]; if (!w || w.st !== 'ok' || !date) return null;
+        var i = w.daily.time.indexOf(date); if (i < 0) return null;
+        var g = function (k) { return w.daily[k][i]; };
+        return { code: g('weather_code'), hi: Math.round(g('temperature_2m_max')), lo: Math.round(g('temperature_2m_min')), pop: g('precipitation_probability_max') || 0, mm: g('precipitation_sum') || 0, wind: Math.round(g('wind_speed_10m_max') || 0) };
+      }
+      function wxAlerts(t) {
+        var out = [], rain = false;
+        t.days.forEach(function (d) {
+          var pl = dayPlace(t, d), w = wxDay(pl, d.date); if (!w) return;
+          if (w.pop >= 60 || w.mm >= 8) { rain = true; out.push('🌧️ ' + d.label + ' (' + pl.split(',').pop().trim() + '): ' + w.pop + '% chance of rain. Bring a raincoat.'); }
+          if (w.hi >= 34) out.push('🥵 ' + d.label + ': hot, up to ' + w.hi + '°C. Carry extra water.');
+          if (w.wind >= 40) out.push('💨 ' + d.label + ': strong wind up to ' + w.wind + ' km/h.');
+        });
+        return { list: out, rain: rain };
+      }
+      function wxLinks(place) {
+        var w = WX[place], q = encodeURIComponent(place), has = w && w.lat != null;
+        var windy = has ? 'https://www.windy.com/' + w.lat + '/' + w.lng + '?rain,' + w.lat + ',' + w.lng + ',9' : 'https://www.windy.com/';
+        return '<a class="wl" href="' + windy + '" target="_blank" rel="noopener" title="Windy radar">🌬 Windy</a>' +
+          '<a class="wl" href="https://www.google.com/search?q=weather+' + q + '" target="_blank" rel="noopener" title="Google weather">G Google</a>' +
+          '<a class="wl" href="https://www.yr.no/en/search?q=' + q + '" target="_blank" rel="noopener" title="Yr.no">Yr</a>' +
+          '<a class="wl" href="https://www.accuweather.com/en/search-locations?query=' + q + '" target="_blank" rel="noopener" title="AccuWeather">⛅ Accu</a>' +
+          '<a class="wl" href="https://www.met.gov.my/en/forecast/weather/" target="_blank" rel="noopener" title="MET Malaysia">🇲🇾 MET</a>';
+      }
       function weatherLinks(place) {
         if (!place) return '';
         var q = encodeURIComponent(place);
@@ -1413,52 +1536,103 @@
 
       /* ---------- chat (rooms/<room>/chat/<id> = {n,t,ts}) ---------- */
       function isAdmin() { return String(S.who || '').trim().toLowerCase() === 'epul'; }
+      var AUD_RE = /^data:audio\/(webm|ogg|mp4|mpeg|wav)(;[a-z0-9=.,\-]+)*;base64,[A-Za-z0-9+\/=]+$/;
+      var REACTS = ['👍', '❤️', '😂', '😮', '🙏', '🔥'];
+      var EMOJIS = ["😀", "😂", "🤣", "😊", "😍", "😎", "🤔", "😅", "😭", "😡", "😱", "🥵", "🥶", "😴", "👍", "👎", "👏", "🙏", "🙌", "💪", "🤝", "👌", "🤘", "🔥", "❤️", "🎉", "✅", "❌", "⚠️", "🆘", "🏍️", "🛣️", "🚧", "🏁", "⛽", "🅿️", "☕", "🍜", "🍛", "🍗", "🌧️", "☀️", "🌙", "📍", "🕌"];
       function chatList() {
         var c = (R && R.chat) || {};
         return Object.keys(c).sort().map(function (k) {
           var m = c[k];
-          return m && typeof m === 'object' ? { id: k, n: String(m.n || '?'), t: String(m.t || ''), ts: +m.ts || 0, e: !!m.e } : null;
+          if (!m || typeof m !== 'object' || (m.t == null && !m.img && !m.loc)) return null;
+          return { id: k, n: String(m.n || ''), t: String(m.t == null ? '' : m.t), ts: +m.ts || 0, e: !!m.e, s: !!m.s, r: m.r && typeof m.r === 'object' ? m.r : null, x: m.x && typeof m.x === 'object' ? m.x : {}, loc: m.loc && typeof m.loc === 'object' ? m.loc : null, img: typeof m.img === 'string' ? m.img : '', aud: typeof m.aud === 'string' ? m.aud : '' };
         }).filter(Boolean);
       }
       function seenKey() { return 'konvoi.chatseen.' + roomId; }
       function markChatSeen() {
         var l = chatList(), last = l.length ? l[l.length - 1].ts : 0;
         store.set(seenKey(), String(Math.max(last, +store.get(seenKey()) || 0)));
+        if (S.who && S.tab === 'chat' && !document.hidden && last > (S.seenSent || 0)) { S.seenSent = last; queueWrite('seen/' + fbKey(S.who), last); }
       }
       function chatUnread() {
         if (S.tab === 'chat' || !S.who || store.get(seenKey()) == null) return 0;
         var seen = +store.get(seenKey()) || 0, me = String(S.who || '').toLowerCase();
-        return chatList().filter(function (m) { return m.ts > seen && m.n.toLowerCase() !== me; }).length;
+        return chatList().filter(function (m) { return !m.s && m.ts > seen && m.n.toLowerCase() !== me; }).length;
       }
       function chatBadge() { var n = chatUnread(); return n ? '<b class="nbadge">' + (n > 9 ? '9+' : n) + '</b>' : ''; }
+      var BASE_TITLE = document.title;
+      function updateTitle() { var n = chatUnread(); document.title = (n ? '(' + n + ') ' : '') + BASE_TITLE; }
       function chatDayLabel(ts) {
         var d = new Date(ts), iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         if (iso === isoToday()) return 'Today';
         if (dayDiff(iso) === -1) return 'Yesterday';
         return fmtDate(iso);
       }
+      function previewOf(m) { return (m.t || (m.img ? '📷 Photo' : m.loc ? '📍 Location' : m.aud ? '🎙 Voice clip' : '')).slice(0, 60); }
+      function chatText(t) {
+        var h = linkify(t), tr = trip(), me = String(S.who || '').toLowerCase(), hit = false;
+        var names = tr ? memberNames(tr.data).slice().sort(function (a, b) { return b.length - a.length; }) : [];
+        names.forEach(function (n) {
+          var re = new RegExp('@' + esc(n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+          h = h.replace(re, function (x) { if (n.toLowerCase() === me) hit = true; return '<span class="mention' + (n.toLowerCase() === me ? ' me' : '') + '">' + x + '</span>'; });
+        });
+        return { html: h, me: hit };
+      }
       function chatMsgsHtml() {
-        var list = chatList().slice(-200), me = String(S.who || '').toLowerCase();
+        var list = chatList().slice(-200), me = String(S.who || '').toLowerCase(), meKey = S.who ? fbKey(S.who) : '';
         if (!list.length) return '<div class="chat-empty"><div class="big">🏍️</div><b>No messages yet</b><span class="muted small">Start the convoy chat!</span></div>';
-        var out = '', prevDay = '', prevN = '';
+        var out = '', prevDay = '', prevN = '', lastMine = '';
+        list.forEach(function (m) { if (!m.s && m.n.toLowerCase() === me) lastMine = m.id; });
+        var seenMap = (R && R.seen && typeof R.seen === 'object') ? R.seen : {};
         list.forEach(function (m, i) {
           var day = m.ts ? chatDayLabel(m.ts) : '';
           if (day && day !== prevDay) { out += '<div class="dsep">' + esc(day) + '</div>'; prevDay = day; prevN = ''; }
-          var mine = m.n.toLowerCase() === me, sel = mine && S.chatSel === m.id, nx = list[i + 1];
-          var last = !nx || nx.n !== m.n, first = m.n !== prevN;
+          if (m.s) { out += '<div class="dsep sys">' + esc(m.t) + '</div>'; prevN = ''; return; }
+          var mine = m.n.toLowerCase() === me, sel = S.chatSel === m.id, nx = list[i + 1];
+          var last = !nx || nx.s || nx.n !== m.n, first = m.n !== prevN;
           var tm = m.ts ? fmtClock(m.ts).slice(0, 5) : '';
-          var big = /^\p{Extended_Pictographic}[\p{Extended_Pictographic}\u200d\ufe0f\s]{0,7}$/u.test(m.t.trim());
+          var big = m.t && !m.img && /^\p{Extended_Pictographic}[\p{Extended_Pictographic}‍️\s]{0,7}$/u.test(m.t.trim());
           var av = mine ? '' : (last ? '<i class="mav" style="background:' + avColor(m.n) + '">' + esc(m.n.charAt(0).toUpperCase()) + '</i>' : '<i class="mav sp"></i>');
+          var ct = m.t ? chatText(m.t) : { html: '', me: false };
+          var quote = m.r ? '<div class="mq"><b>' + esc(m.r.n || '') + '</b><span>' + esc(String(m.r.t || '').slice(0, 80)) + '</span></div>' : '';
+          var img = m.img && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.img) ? '<img class="mimg" data-zoom="1" src="' + m.img + '" alt="Photo">' : '';
+          var audOk = m.aud && AUD_RE.test(m.aud), audH = audOk ? '<div class="vlab">🎙 Voice clip</div><audio class="maud" controls preload="none" src="' + m.aud + '"></audio>' : '';
+          var loc = m.loc && isFinite(m.loc.lat) && isFinite(m.loc.lng) ? '<a class="mloc" href="https://www.google.com/maps?q=' + (+m.loc.lat) + ',' + (+m.loc.lng) + '" target="_blank" rel="noopener">📍 Open location ↗</a>' : '';
+          var rx = REACTS.map(function (em, ri) {
+            var o = m.x['k' + ri], names = o && typeof o === 'object' ? Object.keys(o).filter(function (k) { return o[k]; }) : [];
+            return names.length ? '<button type="button" class="rx' + (meKey && names.indexOf(meKey) >= 0 ? ' mine' : '') + '" data-react="' + esc(m.id) + '|' + ri + '">' + em + ' ' + names.length + '</button>' : '';
+          }).join('');
+          var ticks = '';
+          if (mine && m.id === lastMine) {
+            var sn = Object.keys(seenMap).filter(function (k) { return k !== meKey && +seenMap[k] >= m.ts; }).length;
+            ticks = sn ? ' ✓✓ ' + sn : ' ✓';
+          }
+          var acts = '';
+          if (sel) {
+            acts = '<div class="rxpick">' + REACTS.map(function (em, ri) { return '<button type="button" data-react="' + esc(m.id) + '|' + ri + '">' + em + '</button>'; }).join('') + '</div><div class="macts">' +
+              '<button class="mdel" type="button" data-replymsg="' + esc(m.id) + '">Reply</button>' +
+              (mine && m.t && !m.img && !m.loc ? '<button class="mdel" type="button" data-editmsg="' + esc(m.id) + '">Edit</button>' : '') +
+              (isAdmin() ? '<button class="mdel" type="button" data-pin="' + esc(m.id) + '">Pin</button>' : '') +
+              (mine || isAdmin() ? '<button class="mdel" type="button" data-delmsg="' + esc(m.id) + '">Delete</button>' : '') + '</div>';
+          }
           out += '<div class="mrow ' + (mine ? 'me' : 'them') + (first ? '' : ' cont') + '">' + av +
-            '<div class="msg ' + (mine ? 'me' : 'them') + (big ? ' big' : '') + (sel ? ' sel' : '') + '"' + (mine ? ' data-msg="' + esc(m.id) + '"' : '') + '>' +
-            (!mine && first ? '<div class="mn" style="color:' + avColor(m.n) + '">' + esc(m.n) + '</div>' : '') +
-            '<div class="mt">' + linkify(m.t) + '</div><div class="mm">' + (m.e ? 'edited · ' : '') + esc(tm) + '</div>' +
-            (sel ? '<div class="macts"><button class="mdel" type="button" data-editmsg="' + esc(m.id) + '">Edit</button><button class="mdel" type="button" data-delmsg="' + esc(m.id) + '">Delete</button></div>' : '') + '</div></div>';
+            '<div class="msg ' + (mine ? 'me' : 'them') + (big ? ' big' : '') + (sel ? ' sel' : '') + (ct.me ? ' mentioned' : '') + '" data-msg="' + esc(m.id) + '">' +
+            (!mine && first ? '<div class="mn" style="color:' + avColor(m.n) + '">' + esc(m.n) + '</div>' : '') + quote + img + audH +
+            (ct.html ? '<div class="mt">' + ct.html + '</div>' : '') + loc +
+            '<div class="mm">' + (m.e ? 'edited · ' : '') + esc(tm) + ticks + '</div>' + (rx ? '<div class="rxs">' + rx + '</div>' : '') + acts + '</div></div>';
           prevN = m.n;
         });
         return out;
       }
-      var EMOJIS = ["😀", "😂", "🤣", "😊", "😍", "😎", "🤔", "😅", "😭", "😡", "😱", "🥵", "🥶", "😴", "👍", "👎", "👏", "🙏", "🙌", "💪", "🤝", "👌", "🤘", "🔥", "❤️", "🎉", "✅", "❌", "⚠️", "🆘", "🏍️", "🛣️", "🚧", "🏁", "⛽", "🅿️", "☕", "🍜", "🍛", "🍗", "🌧️", "☀️", "🌙", "📍", "🕌"];
+      function quickList(t) {
+        var q = ['On my way 🏍️'], li = liveInfo(t);
+        if (li && li.mode === 'live') {
+          var cur = li.day.rows[li.cur];
+          if (cur && isFuelStop(cur)) q.push('Dah isi ⛽');
+          q.push('Aku di belakang', 'Dah sampai ✅');
+        } else q.push('Fuel stop ⛽', 'Rest stop ☕');
+        q.push('Wait for me!', '👍', '🙏');
+        return q;
+      }
       function viewChat(t) {
         var names = memberNames(t);
         if (!S.who) {
@@ -1466,16 +1640,42 @@
             (names.length ? '<div class="links">' + names.map(function (nm) { return '<button class="chip" type="button" data-iam="' + esc(nm) + '">' + esc(nm) + '</button>'; }).join('') + '</div>' : '') +
             '<div class="chat-name"><input class="ed" id="chatName" type="text" maxlength="24" placeholder="' + (names.length ? 'Or type another name' : 'Your name') + '" aria-label="Your name"><button class="btn sm sign" type="button" data-chatname="1">Join</button></div></div></section>';
         }
-        var quick = ['On my way 🏍️', 'Fuel stop ⛽', 'Rest stop ☕', 'Wait for me!', '👍', '🙏'];
+        var bell = store.get('konvoi.notif') === '1' ? '🔔' : '🔕';
         return '<section class="panel chatp"><div class="chat-top"><div class="avs">' + names.slice(0, 5).map(function (n) { return '<i class="mav" style="background:' + avColor(n) + '">' + esc(n.charAt(0).toUpperCase()) + '</i>'; }).join('') + '</div>' +
-          '<div style="min-width:0"><b class="ct">Convoy chat</b><div class="muted small">' + names.length + ' riders · you are <b>' + esc(S.who) + '</b> · <button class="linkbtn" type="button" data-switchme="1">not you?</button>' + (isAdmin() ? ' · <button class="linkbtn" type="button" data-clearchat="1">clear chat</button>' : '') + '</div></div></div>' +
-          '<div class="chat-log" id="chatLog">' + chatMsgsHtml() + '</div>' +
-          '<div class="quick">' + quick.map(function (q) { return '<button type="button" class="qchip" data-quick="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
-          '<div class="emo" id="emoPanel" hidden>' + EMOJIS.map(function (x) { return '<button type="button" data-emoji="' + x + '">' + x + '</button>'; }).join('') + '</div>' +
+          '<div style="min-width:0"><b class="ct">Convoy chat</b><div class="muted small">' + names.length + ' riders · you are <b>' + esc(S.who) + '</b> · <button class="linkbtn" type="button" data-switchme="1">not you?</button>' + (isAdmin() ? ' · <button class="linkbtn" type="button" data-clearchat="1">clear chat</button>' : '') + '</div></div>' +
+          '<button class="bellbtn" type="button" data-radio="1" title="Convoy radio" aria-label="Convoy radio">📻</button>' + '<button class="bellbtn" type="button" data-chatbell="1" title="Message alerts" aria-label="Message alerts">' + bell + '</button></div>' +
+          '<div id="chatPin">' + pinHtml() + '</div>' +
+          '<div class="chat-log" id="chatLog">' + chatMsgsHtml() + '</div><div class="typing" id="chatTyping">' + esc(typingText()) + '</div>' +
+          '<div class="quick"><button type="button" class="qchip act" data-chatloc="1">📍 Location</button><button type="button" class="qchip act" data-chatimg="1">🖼 Photo</button>' + quickList(t).map(function (q) { return '<button type="button" class="qchip" data-quick="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
+          '<div class="emo" id="emoPanel" hidden>' + names.map(function (n) { return '<button type="button" class="mchip" data-emoji="@' + esc(n) + ' ">@' + esc(n) + '</button>'; }).join('') + EMOJIS.map(function (x) { return '<button type="button" data-emoji="' + x + '">' + x + '</button>'; }).join('') + '</div>' +
           '<div class="editbar" id="chatEditBar"' + (S.chatEdit ? '' : ' hidden') + '><span>✎ Editing message</span><button type="button" class="linkbtn" data-editcancel="1">Cancel</button></div>' +
-          '<form class="chat-form" id="chatForm" autocomplete="off"><button class="emo-btn" type="button" data-emojitoggle="1" aria-label="Emoji">😊</button><textarea id="chatIn" rows="1" maxlength="1000" placeholder="Type a message" aria-label="Message"></textarea>' +
+          '<div class="editbar" id="chatReplyBar" hidden></div>' +
+          '<form class="chat-form" id="chatForm" autocomplete="off"><button class="emo-btn" type="button" data-emojitoggle="1" aria-label="Emoji and mentions">😊</button><textarea id="chatIn" rows="1" maxlength="1000" placeholder="Type a message" aria-label="Message"></textarea>' +
           '<button class="chat-send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L21 4l-7.500 17-2.500-7z"/><path d="M11 14l4-4"/></svg></button></form>' +
-          '</section>';
+          '<input type="file" id="chatImgIn" accept="image/*" hidden></section>';
+      }
+      function pinHtml() {
+        var p = R && R.pin; if (!p || typeof p !== 'object' || !p.t) return '';
+        return '<div class="pinbar"><span>📌 <b>' + esc(p.n || '') + ':</b> ' + esc(p.t) + '</span>' + (isAdmin() ? '<button type="button" class="linkbtn" data-unpin="1" aria-label="Unpin">✕</button>' : '') + '</div>';
+      }
+      function typingText() {
+        var ty = (R && R.typing && typeof R.typing === 'object') ? R.typing : {}, me = String(S.who || '').toLowerCase(), now = Date.now();
+        var who = Object.keys(ty).map(function (k) { return ty[k]; }).filter(function (o) { return o && o.n && String(o.n).toLowerCase() !== me && now - (+o.ts || 0) < 7000; }).map(function (o) { return o.n; });
+        return who.length ? who.slice(0, 3).join(', ') + (who.length === 1 ? ' is typing…' : ' are typing…') : '';
+      }
+      function noteTyping() {
+        if (!S.who) return; var now = Date.now(); if (now - (S.lastTyp || 0) < 3000) return;
+        S.lastTyp = now; queueWrite('typing/' + fbKey(S.who), { n: S.who, ts: now });
+      }
+      function clearTyping() { if (S.who && S.lastTyp) { S.lastTyp = 0; queueWrite('typing/' + fbKey(S.who), null); } }
+      function updateBars() {
+        var eb = $('chatEditBar'); if (eb) eb.hidden = !S.chatEdit;
+        var rb = $('chatReplyBar');
+        if (rb) {
+          var r = S.chatReply && chatList().filter(function (m) { return m.id === S.chatReply; })[0];
+          if (r) { rb.innerHTML = '<span>↩ <b>' + esc(r.n) + '</b>: ' + esc(previewOf(r)) + '</span><button class="linkbtn" type="button" data-replycancel="1">Cancel</button>'; rb.hidden = false; }
+          else { S.chatReply = ''; rb.hidden = true; }
+        }
       }
       function fitChat() {
         var pn = document.querySelector('.chatp'); if (!pn) return;
@@ -1490,7 +1690,7 @@
         var bar = $('chatEditBar'); if (bar) bar.hidden = true;
       }
       function afterChatRender() {
-        fitChat();
+        fitChat(); updateBars();
         var l = $('chatLog'); if (l) l.scrollTop = l.scrollHeight;
         markChatSeen(); renderHeader();
       }
@@ -1498,14 +1698,241 @@
         var l = $('chatLog'); if (!l) return;
         var near = l.scrollHeight - l.scrollTop - l.clientHeight < 90;
         l.innerHTML = chatMsgsHtml();
+        var pe = $('chatPin'); if (pe) pe.innerHTML = pinHtml();
+        var te = $('chatTyping'); if (te) te.textContent = typingText();
+        updateBars();
+        if (S.radioOpen) paintRadioList();
         if (near || force) l.scrollTop = l.scrollHeight;
         markChatSeen(); renderHeader();
       }
-      function sendChat(text) {
+      function sendChat(text, extra) {
         var ts = Date.now(), id = ('0000000000000' + ts).slice(-13) + '-' + Math.random().toString(36).slice(2, 6);
-        queueWrite('chat/' + id, { n: S.who, t: text.slice(0, 1000), ts: ts });
-        S.chatSel = '';
+        var o = { n: S.who, t: String(text || '').slice(0, 1000), ts: ts };
+        if (S.chatReply) { var rm = chatList().filter(function (m) { return m.id === S.chatReply; })[0]; if (rm) o.r = { id: rm.id, n: rm.n, t: previewOf(rm).slice(0, 80) }; S.chatReply = ''; }
+        if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; });
+        queueWrite('chat/' + id, o);
+        clearTyping(); S.chatSel = '';
         updateChat(true);
+      }
+      function sendSys(text) {
+        var ts = Date.now(), id = ('0000000000000' + ts).slice(-13) + '-' + Math.random().toString(36).slice(2, 6);
+        queueWrite('chat/' + id, { n: '', t: String(text).slice(0, 200), ts: ts, s: 1 });
+      }
+      function sendLocMsg() {
+        if (!navigator.geolocation) { toast('Location is not supported on this device.'); return; }
+        toast('Getting your location…');
+        navigator.geolocation.getCurrentPosition(function (p) {
+          sendChat('📍 My location', { loc: { lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5) } });
+        }, function () { toast('Could not get your location.'); }, { enableHighAccuracy: true, timeout: 12000 });
+      }
+      function compressImg(file, cb) {
+        var fr = new FileReader();
+        fr.onload = function () {
+          var im = new Image();
+          im.onload = function () {
+            var sc = Math.min(1, 720 / Math.max(im.width, im.height)), w = Math.max(1, Math.round(im.width * sc)), h = Math.max(1, Math.round(im.height * sc));
+            var c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h);
+            var q = 0.6, d = c.toDataURL('image/jpeg', q);
+            while (d.length > 140000 && q > 0.3) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+            cb(d.length > 260000 ? null : d);
+          };
+          im.onerror = function () { cb(null); }; im.src = fr.result;
+        };
+        fr.onerror = function () { cb(null); }; fr.readAsDataURL(file);
+      }
+
+      /* ---------- Trip recap poster (canvas, shareable image) ---------- */
+      var RECAP_COLORS = { bg: '#17120e', surface: '#231b15', ink: '#f3ead9', mute: '#a89a86', sign: '#ff6a13', accent: '#ff7a29', line: '#3a2f26' };
+      function recapStats(t) {
+        var days = t.days.length, names = memberNames(t);
+        var km = tripKm(t), fuelStops = 0;
+        t.days.forEach(function (d) { d.rows.forEach(function (r) { if (isFuelStop(r)) fuelStops++; }); });
+        var ps = (function () {
+          var tot = t.pack.length * Math.max(names.length, 1), done = 0;
+          t.pack.forEach(function (p) { names.forEach(function (n) { if (isPackChecked(p.uid, n)) done++; }); });
+          return tot ? Math.round(done / tot * 100) : 0;
+        })();
+        var dateRange = '';
+        if (days && t.days[0].date) {
+          var d0 = t.days[0].date, d1 = t.days[t.days.length - 1].date;
+          dateRange = d0 === d1 ? fmtDate(d0) : fmtDate(d0) + ' – ' + fmtDate(d1);
+        }
+        return { days: days, names: names, km: Math.round(km), fuelStops: fuelStops, pack: ps, dateRange: dateRange };
+      }
+      function drawRecap(canvas, t) {
+        var W = 1080, H = 1350, dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        canvas.style.width = '100%'; canvas.style.aspectRatio = (W / H);
+        var ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+        var C = RECAP_COLORS, st = recapStats(t);
+        ctx.fillStyle = '#17110c'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 1;
+        for (var gy = 0; gy < H; gy += 4) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+        ctx.strokeStyle = C.sign; ctx.lineWidth = 4; ctx.strokeRect(24, 24, W - 48, H - 48);
+        ctx.fillStyle = '#0e0b09'; ctx.beginPath(); ctx.arc(24, 24, 7, 0, 7); ctx.arc(W - 24, 24, 7, 0, 7); ctx.arc(24, H - 24, 7, 0, 7); ctx.arc(W - 24, H - 24, 7, 0, 7); ctx.fill();
+        var cx = W / 2;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = C.ink; ctx.font = '900 66px "Big Shoulders Display", Impact, sans-serif';
+        wrapText(ctx, t.name || 'Our Ride', cx, 150, W - 160, 70);
+        ctx.fillStyle = C.sign; ctx.font = '600 28px Barlow, sans-serif';
+        ctx.fillText(st.dateRange || 'Dates not set yet', cx, 240);
+        ctx.strokeStyle = 'rgba(255,106,19,.5)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+        ctx.beginPath(); ctx.moveTo(90, 290); ctx.lineTo(W - 90, 290); ctx.stroke(); ctx.setLineDash([]);
+        var stats = [[st.days, 'Days on the road'], [st.names.length, 'Riders'], [st.km || '—', 'Kilometres'], [st.fuelStops, 'Fuel stops']];
+        var sw = (W - 180) / 4, railY = 355;
+        stats.forEach(function (s, i) {
+          var x0 = 90 + sw * i, x = x0 + sw / 2;
+          ctx.fillStyle = i === 0 ? C.sign : 'rgba(255,255,255,.14)'; ctx.fillRect(x0 + 10, railY, sw - 20, 3);
+          ctx.fillStyle = C.sign; ctx.font = '900 68px "Big Shoulders Display", Impact, sans-serif'; ctx.fillText(String(s[0]), x, railY + 90);
+          ctx.fillStyle = C.mute; ctx.font = '500 20px Barlow, sans-serif'; ctx.fillText(s[1], x, railY + 122);
+        });
+        ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(90, 530); ctx.lineTo(W - 90, 530); ctx.stroke();
+        ctx.fillStyle = C.ink; ctx.font = '700 30px Barlow, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('The crew', 90, 590);
+        var cols = 3, cell = (W - 180) / cols, r0 = 630;
+        st.names.slice(0, 9).forEach(function (n, i) {
+          var col = i % cols, row = Math.floor(i / cols), x = 90 + cell * col + cell / 2, y = r0 + row * 150;
+          ctx.beginPath(); ctx.arc(x, y, 52, 0, Math.PI * 2);
+          ctx.fillStyle = avColor(n); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = '900 46px "Big Shoulders Display", Impact, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(n.charAt(0).toUpperCase(), x, y + 17);
+          ctx.fillStyle = C.ink; ctx.font = '600 24px Barlow, sans-serif';
+          ctx.fillText(n.split(' ')[0], x, y + 86);
+        });
+        if (st.names.length > 9) { ctx.textAlign = 'center'; ctx.fillStyle = C.mute; ctx.font = '600 24px Barlow, sans-serif'; ctx.fillText('+' + (st.names.length - 9) + ' more', cx, r0 + Math.ceil(st.names.length / cols) * 150); }
+        ctx.textAlign = 'center'; ctx.fillStyle = C.mute; ctx.font = '500 22px Barlow, sans-serif';
+        ctx.fillText('Packed ' + st.pack + '%', cx, H - 86);
+        ctx.fillStyle = C.sign; ctx.font = '700 24px Barlow, sans-serif';
+        ctx.fillText('Tripcrew', cx, H - 50);
+      }
+            function wrapText(ctx, text, x, y, maxW, lh) {
+        var words = text.split(' '), line = '', lines = [];
+        words.forEach(function (w) {
+          var test = line ? line + ' ' + w : w;
+          if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+        });
+        lines.push(line);
+        lines = lines.slice(0, 2);
+        var startY = y - (lines.length - 1) * lh / 2;
+        lines.forEach(function (l, i) { ctx.fillText(l, x, startY + i * lh); });
+      }
+      function openRecap() {
+        var tr = trip(); if (!tr) return;
+        var o = $('recap'); o.hidden = false;
+        o.innerHTML = '<div class="rcard reccard"><div class="rhead"><b>📸 Trip Recap</b><button class="linkbtn" type="button" data-recapclose="1" aria-label="Close">✕</button></div>' +
+          '<canvas id="recapCv" class="recapcv"></canvas>' +
+          '<div class="links" style="margin-top:12px;justify-content:center"><button class="btn sign" type="button" data-recapdl="1">⬇️ Download image</button><button class="btn" type="button" data-recapshare="1">📤 Share</button></div></div>';
+        requestAnimationFrame(function () { drawRecap($('recapCv'), tr.data); });
+      }
+      function downloadRecap() {
+        var c = $('recapCv'); if (!c) return;
+        var a = document.createElement('a'); a.download = 'tripcrew-recap.png'; a.href = c.toDataURL('image/png'); a.click();
+      }
+      function shareRecap() {
+        var c = $('recapCv'); if (!c) return;
+        c.toBlob(function (blob) {
+          if (!blob) { toast('Could not prepare image.'); return; }
+          var file = new File([blob], 'tripcrew-recap.png', { type: 'image/png' });
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: 'Trip Recap' }).catch(function () {});
+          } else { downloadRecap(); toast('Sharing not supported here — image downloaded instead.'); }
+        }, 'image/png');
+      }
+
+      /* ---------- convoy radio: push-to-talk voice clips ---------- */
+      var rec = null, recTimer = null, recChunks = [];
+      function beepTone(f, ms) {
+        try { var C = window.AudioContext || window.webkitAudioContext, c = new C(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = f; g.gain.value = 0.07; o.start(); o.stop(c.currentTime + ms / 1000); setTimeout(function () { c.close(); }, ms + 200); } catch (e) {}
+      }
+      function radioStatus(t, cls) {
+        var el = $('radioSt'); if (el) { el.textContent = t; el.className = 'rstat ' + (cls || ''); }
+        var b = $('pttBtn'); if (b) b.classList.toggle('rec', cls === 'rec');
+      }
+      function paintRadioList() {
+        var l = $('radioList'); if (!l) return;
+        var clips = chatList().filter(function (m) { return m.aud && AUD_RE.test(m.aud); }).slice(-8).reverse();
+        l.innerHTML = clips.length ? clips.map(function (m) {
+          return '<div class="rclip"><span class="grow"><b style="color:' + avColor(m.n) + '">' + esc(m.n) + '</b> <span class="muted small">' + esc(fmtClock(m.ts).slice(0, 5)) + '</span></span><audio controls preload="none" src="' + m.aud + '"></audio></div>';
+        }).join('') : '<p class="empty">Belum ada klip. Jadi yang pertama!</p>';
+      }
+      function openRadio() {
+        if (!S.who) { toast('Pick your name first.'); return; }
+        S.radioOpen = true;
+        var o = $('radio'); o.hidden = false;
+        o.innerHTML = '<div class="rcard"><div class="rhead"><b>📻 Convoy Radio</b><button class="linkbtn" type="button" data-radioclose="1" aria-label="Close">✕</button></div>' +
+          '<p class="muted small" style="margin:4px 0 0">Tekan dan tahan untuk bercakap. Lepaskan untuk hantar. Maksimum 15 saat.</p>' +
+          '<div class="rstage"><button type="button" class="ptt" id="pttBtn" data-ptt="1" aria-label="Hold to talk">🎙<span>Tahan untuk cakap</span></button></div>' +
+          '<div class="rstat" id="radioSt">Sedia</div>' +
+          '<label class="rauto"><input type="checkbox" data-radioauto="1"' + (store.get('konvoi.radioauto') !== '0' ? ' checked' : '') + '> Main automatik bila klip masuk</label>' +
+          '<div class="small muted" style="margin:10px 0 4px">Klip terkini</div><div id="radioList"></div></div>';
+        paintRadioList();
+      }
+      function autoAud(m) {
+        if (store.get('konvoi.radioauto') === '0' || !m.aud || !AUD_RE.test(m.aud)) return;
+        try { var a = new Audio(m.aud); a.play().catch(function () { toast('🎙 Ketik 📻 untuk dengar klip suara.'); }); } catch (e) {}
+      }
+      function pttStart() {
+        if (!S.who) { toast('Pick your name first.'); return; }
+        if (rec || S.pttDown) return;
+        if (!navigator.mediaDevices || !window.MediaRecorder) { toast('Voice recording is not supported on this browser.'); return; }
+        S.pttDown = true; radioStatus('Menunggu mikrofon…', 'busy');
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          if (!S.pttDown) { stream.getTracks().forEach(function (t) { t.stop(); }); radioStatus('Sedia'); return; }
+          var types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+          var mt = types.filter(function (m) { return MediaRecorder.isTypeSupported(m); })[0] || '';
+          rec = new MediaRecorder(stream, mt ? { mimeType: mt, audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 });
+          recChunks = [];
+          rec.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data); };
+          rec.onstop = function () {
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            var blob = new Blob(recChunks, { type: rec.mimeType || 'audio/webm' });
+            rec = null; clearTimeout(recTimer);
+            if (blob.size < 2000) { radioStatus('Terlalu pendek. Tahan lebih lama.'); return; }
+            var fr = new FileReader();
+            fr.onload = function () {
+              var d = fr.result;
+              if (d.length > 220000) { radioStatus('Klip terlalu besar. Cuba lebih pendek.', 'err'); return; }
+              sendChat('', { aud: d }); radioStatus('Dihantar ✓', 'ok');
+              setTimeout(function () { radioStatus('Sedia'); }, 1200);
+            };
+            fr.readAsDataURL(blob);
+          };
+          rec.start(); beepTone(1500, 60); radioStatus('● Merakam…', 'rec');
+          recTimer = setTimeout(pttStop, 15000);
+        }).catch(function () { S.pttDown = false; radioStatus('Mikrofon tak dibenarkan', 'err'); });
+      }
+      function pttStop() {
+        if (!S.pttDown && !rec) return;
+        S.pttDown = false;
+        if (rec && rec.state !== 'inactive') { beepTone(700, 60); rec.stop(); }
+      }
+      document.addEventListener('pointerdown', function (e) {
+        if (e.target.closest && e.target.closest('[data-ptt]')) { e.preventDefault(); pttStart(); }
+      });
+      document.addEventListener('pointerup', function () { if (S.pttDown) pttStop(); });
+      document.addEventListener('pointercancel', function () { if (S.pttDown) pttStop(); });
+      document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-ptt]')) e.preventDefault(); });
+
+      /* new-message alerts when you are not looking at the chat */
+      function beep() {
+        try { var C = window.AudioContext || window.webkitAudioContext, c = new C(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.value = 0.08; o.start(); o.stop(c.currentTime + 0.12); setTimeout(function () { c.close(); }, 400); } catch (e) {}
+      }
+      function chatWatch() {
+        if (!S.who || store.get(seenKey()) == null) return;
+        var l = chatList(), last = l.length ? l[l.length - 1].ts : 0;
+        if (S.notifTs == null) { S.notifTs = Math.max(+store.get(seenKey()) || 0, 0); }
+        var me = String(S.who).toLowerCase();
+        var fresh = l.filter(function (m) { return m.ts > S.notifTs && !m.s && m.n.toLowerCase() !== me; });
+        S.notifTs = Math.max(S.notifTs, last);
+        if (!fresh.length) return;
+        var va = fresh.filter(function (m) { return m.aud && AUD_RE.test(m.aud); });
+        if (va.length) { autoAud(va[va.length - 1]); if (S.radioOpen) paintRadioList(); }
+        if (S.tab === 'chat' && !document.hidden) return;
+        var m = fresh[fresh.length - 1], body = previewOf(m);
+        toast('💬 ' + m.n + ': ' + body);
+        try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {}
+        beep();
+        if (document.hidden && store.get('konvoi.notif') === '1' && window.Notification && Notification.permission === 'granted') {
+          try { new Notification('Tripcrew · ' + m.n, { body: body, tag: 'tripcrew-chat' }); } catch (e) {}
+        }
       }
 
       /* ---------- inline (per-item) edit ---------- */
@@ -1527,8 +1954,14 @@
           fld('Waze link', inp('day', d.id, 'waze', d.waze, 'https://')) + fld('Weather location', inp('day', d.id, 'wloc', d.wloc || '', dayPlace(t, d) || 'Town or city')) +
           '</div><div class="rowact" style="margin-top:10px"><button class="btn sm danger" type="button" data-rm="day" data-id="' + d.id + '">Delete this day</button><button class="btn sm sign" type="button" data-edclose="day:' + d.id + '">Done</button></div></div>';
       }
+      var MEM_ROLES = ['', 'Road Captain', 'Sweeper', 'Navigator', 'Medic'];
+      function roleSelectHtml(m) {
+        return '<select class="ed" data-ed="mem" data-id="' + m.uid + '" data-f="role">' + MEM_ROLES.map(function (r) {
+          return '<option value="' + esc(r) + '"' + (String(m.role || '') === r ? ' selected' : '') + '>' + (r || 'Rider (default)') + '</option>';
+        }).join('') + '</select>';
+      }
       function memEditor(m, inline) {
-        return '<article class="member">' + fld('Name', inp('mem', m.uid, 'name', m.name, 'Name')) + fld('Vehicle / Bike', inp('mem', m.uid, 'bike', m.bike, 'Vehicle / Bike')) +
+        return '<article class="member">' + fld('Name', inp('mem', m.uid, 'name', m.name, 'Name')) + fld('Role / Duty', roleSelectHtml(m)) + fld('Vehicle / Bike', inp('mem', m.uid, 'bike', m.bike, 'Vehicle / Bike')) +
           fld('Passenger / Pillion', inp('mem', m.uid, 'pillion', m.pillion, 'Passenger')) +
           fld('Full tank range (km)', '<input type="number" min="0" class="ed" data-ed="mem" data-id="' + m.uid + '" data-f="range" value="' + (m.range || '') + '" placeholder="e.g. 260">') +
           fld('Tank size (litre)', '<input type="number" min="0" step="0.1" class="ed" data-ed="mem" data-id="' + m.uid + '" data-f="tank" value="' + (m.tank || '') + '" placeholder="e.g. 4.2">') +
@@ -1566,6 +1999,7 @@
         if (!S.who) { toast('Pick your name first.'); return; }
         if (!navigator.geolocation) { toast('Location is not supported on this device.'); return; }
         S.lastLocSend = 0;
+        sendSys('📍 ' + S.who + ' started sharing live location');
         S.watchId = navigator.geolocation.watchPosition(function (p) {
           var now = Date.now(); if (now - S.lastLocSend < 15000) return; S.lastLocSend = now;
           queueWrite('loc/' + fbKey(S.who), { n: S.who, lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5), ts: now });
@@ -1683,21 +2117,68 @@
         days.forEach(function (d) { analyze(d, lim && lim.range).forEach(function (a) { var lv = level(a.ratio); if (lv) att.push([lv, 'Fuel', d.label + ': ' + a.cum + ' km before refuelling at ' + shortAct(a.act) + ' (' + Math.round(a.ratio * 100) + '% of ' + lim.name + "'s range)", 'schedule']); }); });
         t.members.filter(function (m) { return !m.range; }).forEach(function (m) { att.push(['amber', 'Member', m.name + ' has no tank range' + (m.bike ? '' : ' / no vehicle'), 'members']); });
         var attIcon = { Must: '⚠️', Carrier: '🏷️', Fuel: '⛽', Member: '👤' };
-        var attHtml = att.length ? '<ul class="list">' + att.map(function (a) {
-          var tab = a[3] || (a[1] === 'Must' || a[1] === 'Carrier' ? 'packing' : 'members');
-          return '<li class="rowlink" data-tab="' + tab + '"' + (a[4] ? ' data-setfilter="' + a[4] + '"' : '') + '><span class="pill ' + (a[0] === 'red' ? 'red' : 'amber') + '">' + (attIcon[a[1]] || '') + ' ' + a[1] + '</span><span class="grow">' + esc(a[2]) + '</span></li>';
-        }).join('') + '</ul>' : '<p class="empty">Nothing needs attention. 🎉</p>';
+        var hasMe = !!(memberNames(t).length && activeWho);
+        var mine = [];
+        if (hasMe) {
+          t.pack.forEach(function (p) { if ((isMust(p.note) || isMust(p.who)) && !isPackChecked(p.uid, activeWho)) mine.push({ lv: 'red', kind: 'Must', text: p.item, uid: p.uid }); });
+          t.members.forEach(function (m) { if (String(m.name).toLowerCase() === String(activeWho).toLowerCase() && !m.range) mine.push({ lv: 'amber', kind: 'Member', text: 'Set your vehicle and tank range', tab: 'members' }); });
+        }
+        var attView = S.attView || (hasMe ? 'me' : 'all');
+        if (attView === 'me' && !hasMe) attView = 'all';
+        var lvRank = { red: 0, amber: 1 };
+        var attHtml, attCount;
+        if (attView === 'me') {
+          mine.sort(function (x, y) { return lvRank[x.lv] - lvRank[y.lv]; });
+          attCount = mine.length;
+          var shownMine = S.attAll ? mine : mine.slice(0, 3);
+          attHtml = mine.length ? '<ul class="list">' + shownMine.map(function (m) {
+            return '<li><span class="pill ' + (m.lv === 'red' ? 'red' : 'amber') + '">' + (attIcon[m.kind] || '') + ' ' + m.kind + '</span><span class="grow">' + esc(m.text) + '</span>' +
+              (m.uid ? '<button class="btn sm sign" type="button" data-quickpack="' + esc(m.uid) + '">✓ Packed</button>' : '<button class="btn sm" type="button" data-tab="' + (m.tab || 'members') + '">Set</button>') + '</li>';
+          }).join('') + '</ul>' + (mine.length > 3 ? '<button class="linkbtn" type="button" data-attall="1" style="margin-top:8px">' + (S.attAll ? 'Show less' : 'Show all (' + mine.length + ')') + '</button>' : '') : '<p class="empty">All done on your side. 🎉</p>';
+        } else {
+          attCount = att.length;
+          var groups = {}, order = [];
+          att.forEach(function (a) { if (!groups[a[1]]) { groups[a[1]] = []; order.push(a[1]); } groups[a[1]].push(a); });
+          order.sort(function (x, y) { return Math.min.apply(0, groups[x].map(function (a) { return a[0] === 'red' ? 0 : 1; })) - Math.min.apply(0, groups[y].map(function (a) { return a[0] === 'red' ? 0 : 1; })); });
+          var lbl = { Must: 'must-have items not fully packed', Carrier: 'items have no carrier', Fuel: 'fuel legs near the limit', Member: 'riders need setup' };
+          attHtml = att.length ? '<ul class="list">' + order.map(function (k) {
+            var g = groups[k], red = g.some(function (a) { return a[0] === 'red'; }), tab = g[0][3] || (k === 'Must' || k === 'Carrier' ? 'packing' : 'members');
+            var cnt = k === 'Carrier' ? (parseInt(g[0][2], 10) || g.length) : g.length;
+            return '<li class="rowlink" data-tab="' + tab + '"' + (g[0][4] ? ' data-setfilter="' + g[0][4] + '"' : '') + '><span class="pill ' + (red ? 'red' : 'amber') + '">' + (attIcon[k] || '') + ' ' + cnt + '</span><span class="grow">' + esc(lbl[k] || k) + '</span><span class="muted small">›</span></li>';
+          }).join('') + '</ul>' : '<p class="empty">Nothing needs attention. 🎉</p>';
+        }
+        var attTabs = hasMe ? '<div class="seg"><button type="button" data-attview="me" class="' + (attView === 'me' ? 'on' : '') + '">Me' + (mine.length ? ' · ' + mine.length : '') + '</button><button type="button" data-attview="all" class="' + (attView === 'all' ? 'on' : '') + '">Group' + (att.length ? ' · ' + att.length : '') + '</button></div>' : '';
+        var dl = nowInfo.mode === 'before' && nowInfo.n != null && attCount ? ' <span class="muted small">H-' + nowInfo.n + '</span>' : '';
 
         var notes = t.notes.concat(t.packNotes);
         var weatherHtml = '';
-        var wrows = days.map(function (d) { var pl = dayPlace(t, d); return pl ? '<li><span class="pill">' + esc(d.label) + '</span><span class="grow">' + esc(pl) + (d.date ? ' · ' + fmtDate(d.date) : '') + '</span><span class="links">' + weatherLinks(pl) + '</span></li>' : ''; }).join('');
-        if (wrows) weatherHtml = '<section class="panel"><h2>⛅ Weather</h2><ul class="list weather-list">' + wrows + '</ul><p class="muted small" style="margin:8px 0 0">Opens in a new tab. Set each day\'s town under Edit, Schedule, Weather location.</p></section>';
+        days.forEach(function (d) { var pl = dayPlace(t, d); if (pl && d.date && dayDiff(d.date) >= 0 && dayDiff(d.date) <= 15) wxLoad(pl); });
+        var wrows = days.map(function (d) {
+          var pl = dayPlace(t, d); if (!pl) return '';
+          var dd = d.date ? dayDiff(d.date) : null, w = wxDay(pl, d.date), st = WX[pl] && WX[pl].st, kind = 'none', body;
+          if (w) {
+            kind = w.code >= 95 ? 'storm' : (w.code >= 51 && w.code <= 82) || w.pop >= 60 ? 'rain' : w.code <= 2 ? 'sun' : 'cloud';
+            body = '<div class="wx-main"><span class="wx-ic">' + WX_ICON(w.code) + '</span><span class="wx-t"><b>' + w.hi + '°</b><small>' + w.lo + '° low</small></span></div>' +
+              '<div class="wx-rain"><div class="wx-rb"><i style="width:' + Math.min(100, w.pop) + '%"></i></div><span>💧 ' + w.pop + '%' + (w.mm >= 1 ? ' · ' + Math.round(w.mm) + ' mm' : '') + '</span></div>' +
+              '<div class="wx-sub">' + (w.wind >= 1 ? '💨 ' + w.wind + ' km/h' : '') + '</div>';
+          } else {
+            var msg = dd != null && dd > 15 ? 'Forecast opens in ' + (dd - 15) + ' d' : dd != null && dd < 0 ? 'Past' : st === 'loading' ? 'Loading…' : st === 'err' ? 'Unavailable. Use the links below.' : '—';
+            body = '<div class="wx-main"><span class="wx-ic">🌡️</span><span class="wx-t"><small>' + msg + '</small></span></div>';
+          }
+          return '<article class="wxc wx-' + kind + '"><div class="wx-h"><b>' + esc(d.label) + '</b><span>' + (d.date ? fmtDate(d.date) : '') + '</span></div><div class="wx-pl">📍 ' + esc(pl) + '</div>' + body + '<div class="wx-links">' + wxLinks(pl) + '</div></article>';
+        }).join('');
+        var wa = wxAlerts(t), hasRainMust = t.pack.some(function (p) { return /rain|hujan/i.test(p.item) && isMust(p.note); });
+        var alertHtml = wa.list.length ? '<div class="wx-alert">' + wa.list.map(function (a) { return '<div>' + esc(a) + '</div>'; }).join('') +
+          (wa.rain && !hasRainMust ? '<button class="btn sm sign" type="button" data-rainmust="1" style="margin-top:8px">+ Mark raincoat as must</button>' : '') + '</div>' : '';
+        var weatherHtml = wrows ? '<section class="panel"><h2>⛅ Weather</h2>' + alertHtml + '<div class="wxrow">' + wrows + '</div><p class="muted small" style="margin:8px 0 0">Forecast by Open-Meteo, up to 16 days ahead. Swipe for more days. Set each day\'s town under Edit, Schedule, Weather location.</p></section>' : '';
         var notesHtml = '';
-        if (S.edit) {
-          notesHtml = '<section class="panel"><h2>Notes</h2><ul class="list">' + notes.map(function (n, i) { return '<li><span class="grow">' + inp('note', i, 'text', n, 'Note') + '</span><button class="btn sm danger" data-rm="note" data-id="' + i + '">Delete</button></li>'; }).join('') + '</ul><div class="addbar"><button class="btn sm" data-add="note">+ Add note</button></div></section>';
-        } else if (notes.length) {
-          notesHtml = '<section class="panel"><h2>Trip notes</h2><ul class="list">' + notes.map(function (n) { return '<li><span class="grow">' + esc(n) + '</span></li>'; }).join('') + '</ul></section>';
-        }
+        var noteRows = notes.map(function (n, i) {
+          if (S.editKeys['note:' + i] || S.edit) return '<li style="display:block"><div class="erow">' + inp('note', i, 'text', n, 'Note') + '<div class="rowact"><button class="btn sm danger" type="button" data-rm="note" data-id="' + i + '">Delete</button><button class="btn sm sign" type="button" data-edclose="note:' + i + '">Done</button></div></div></li>';
+          return '<li><span class="grow">' + linkify(n) + '</span><button class="pen" type="button" data-edopen="note:' + i + '" aria-label="Edit note">✎</button></li>';
+        }).join('');
+        notesHtml = '<section class="panel"><h2>' + (S.edit ? 'Notes' : 'Trip notes') + '</h2>' +
+          (noteRows ? '<ul class="list">' + noteRows + '</ul>' : '<p class="empty">No notes yet.</p>') +
+          '<div class="addbar"><button class="btn sm sign" type="button" data-add="note">+ Add note</button></div></section>';
         var stayHtml;
         if (S.edit) {
           stayHtml = days.map(function (d) {
@@ -1715,12 +2196,47 @@
             return link ? '<li class="rowlink"><a class="rowlink-a" href="' + esc(link) + '" target="_blank" rel="noopener">' + pill + '</a></li>' : '<li>' + pill + '</li>';
           }).join('');
         }
-        var quickShare = '<div class="links quick-actions" style="justify-content:flex-end"><button class="btn sm" type="button" data-syncnow="1">🔄 Sync Now</button></div>';
+        /* --- dashboard cards --- */
+        var names2 = memberNames(t), nm2 = Math.max(names2.length, 1);
+        var packTot = t.pack.length * names2.length, packDone = 0;
+        t.pack.forEach(function (p) { names2.forEach(function (n) { if (isPackChecked(p.uid, n)) packDone++; }); });
+        var packPct = packTot ? packDone / packTot : 0;
+        var setPct = t.members.length ? t.members.filter(function (m) { return m.range > 0 && m.bike; }).length / t.members.length : 0;
+        var mustItems = t.pack.filter(function (p) { return isMust(p.note) || isMust(p.who); }), mustTot = mustItems.length * names2.length, mustDone = 0;
+        mustItems.forEach(function (p) { names2.forEach(function (n) { if (isPackChecked(p.uid, n)) mustDone++; }); });
+        var mustPct = mustTot ? mustDone / mustTot : 1;
+        var readyPct = Math.round((packPct * 0.5 + setPct * 0.2 + mustPct * 0.3) * 100);
+        var rcol = readyPct >= 80 ? 'ok' : readyPct >= 50 ? 'amber' : 'red';
+        var readyHtml = '<section class="panel"><h2>✅ Trip readiness <span class="pill ' + rcol + '">' + readyPct + '%</span></h2><div class="meter"><i style="width:' + readyPct + '%"></i></div>' +
+          '<div class="rd-grid"><div><b>' + Math.round(packPct * 100) + '%</b><span>Packed</span></div><div><b>' + Math.round(mustPct * 100) + '%</b><span>Must items</span></div><div><b>' + Math.round(setPct * 100) + '%</b><span>Riders set up</span></div></div></section>';
+
+        var locMap = (R && R.loc && typeof R.loc === 'object') ? R.loc : {};
+        var liveNames = {};
+        Object.keys(locMap).forEach(function (k) { var o = locMap[k]; if (o && o.n && Date.now() - (o.ts || 0) < 5 * 60000) liveNames[String(o.n).toLowerCase()] = 1; });
+        var lastMsg = chatList().slice(-1)[0], liveCount = Object.keys(liveNames).length;
+        var crewHtml = '<section class="panel"><h2>👥 Crew' + (liveCount ? ' <span class="pill ok">' + liveCount + ' live</span>' : '') + '</h2><div class="crew">' + names2.map(function (n) {
+          return '<div class="cm" data-tab="ride"><i class="mav" style="background:' + avColor(n) + '">' + esc(n.charAt(0).toUpperCase()) + (liveNames[n.toLowerCase()] ? '<u class="ldot"></u>' : '') + '</i><span>' + esc(n.split(' ')[0]) + '</span></div>';
+        }).join('') + '</div>' +
+          '<div class="chat-peek" data-tab="chat"><span class="muted small">💬 ' + (lastMsg ? '<b>' + esc(lastMsg.n) + ':</b> ' + esc(lastMsg.t.length > 60 ? lastMsg.t.slice(0, 60) + '…' : lastMsg.t) : 'No messages yet. Open chat') + '</span><span class="muted small">›</span></div></section>';
+
+        var todayHtml = '';
+        if (nowInfo.mode === 'live') {
+          var td = nowInfo.day, tdDone = td.rows.filter(function (r) { return !!S.state[key('d', td.id, r.uid)]; }).length;
+          var tdKm = 0; analyze(td, lim && lim.range).forEach(function (a) { tdKm += a.km; });
+          var tdLink = td.gmap || td.waze || '';
+          todayHtml = '<section class="panel today"><h2>📅 Today · ' + esc(td.title || td.label) + '</h2><div class="small muted">' + tdDone + ' of ' + td.rows.length + ' stops done' + (tdKm ? ' · ~' + Math.round(tdKm) + ' km' : '') + '</div>' +
+            '<div class="meter" style="margin:8px 0"><i style="width:' + (td.rows.length ? tdDone / td.rows.length * 100 : 0) + '%"></i></div>' +
+            (td.stay ? '<div>🏨 ' + esc(td.stay) + '</div>' : '') +
+            '<div class="links" style="margin-top:10px"><button class="btn sm sign" type="button" data-tab="schedule">Open schedule</button>' + (tdLink ? '<a class="btn sm" href="' + esc(tdLink) + '" target="_blank" rel="noopener">📍 Stay on map</a>' : '') + '</div></section>';
+        }
+        var quickShare = '<div class="links quick-actions" style="justify-content:flex-end"><button class="btn sm sign" type="button" data-recap="1">📸 Trip Recap</button><button class="btn sm" type="button" data-syncnow="1">🔄 Sync Now</button></div>';
         return (S.edit ? '<section class="panel"><h2>Trip name</h2>' + inp('trip', 'x', 'name', t.name, 'Trip name') + '</section>' : '') +
           '<section class="hero">' + hero + '</section>' +
           quickShare +
+          todayHtml +
           stats +
-          '<div class="grid2"><section class="panel"><h2>⚠️ Needs attention' + (att.length ? ' <span class="pill' + (att.some(function (a) { return a[0] === 'red'; }) ? ' red' : ' amber') + '">' + att.length + '</span>' : '') + '</h2>' + attHtml + '</section>' +
+          '<div class="grid2">' + readyHtml + crewHtml + '</div>' +
+          '<div class="grid2"><section class="panel"><h2>⚠️ Needs attention' + (attCount ? ' <span class="pill' + (attView === 'me' ? (mine.some(function (m) { return m.lv === 'red'; }) ? ' red' : ' amber') : (att.some(function (a) { return a[0] === 'red'; }) ? ' red' : ' amber')) + '">' + attCount + '</span>' : '') + dl + '</h2>' + attTabs + attHtml + '</section>' +
           '<section class="panel"><h2>🏨 Stay</h2><ul class="list">' + (stayHtml || '<li class="muted">No stay details yet.</li>') + '</ul></section></div>' + weatherHtml + notesHtml;
       }
 
@@ -1807,12 +2323,7 @@
       function viewAhli(t) {
         if (S.edit) {
           return '<section class="panel"><h2>Edit members</h2><div class="members">' + t.members.map(function (m) {
-            return '<article class="member">' + fld('Name', inp('mem', m.uid, 'name', m.name, 'Name')) + fld('Vehicle / Bike', inp('mem', m.uid, 'bike', m.bike, 'Vehicle / Bike')) +
-              fld('Passenger / Pillion', inp('mem', m.uid, 'pillion', m.pillion, 'Passenger')) +
-              fld('Full tank range (km)', '<input type="number" min="0" class="ed" data-ed="mem" data-id="' + m.uid + '" data-f="range" value="' + (m.range || '') + '" placeholder="e.g. 260">') +
-              fld('Tank size (litre)', '<input type="number" min="0" step="0.1" class="ed" data-ed="mem" data-id="' + m.uid + '" data-f="tank" value="' + (m.tank || '') + '" placeholder="e.g. 4.2">') +
-              fld('Fuel note', inp('mem', m.uid, 'fuel', m.fuel, 'e.g. Full tank 260km')) +
-              '<div class="rowact"><button class="btn sm danger" data-rm="mem" data-id="' + m.uid + '">Delete member</button></div></article>';
+            return memEditor(m, false);
           }).join('') + '</div><div class="addbar"><button class="btn sm sign" data-add="mem">+ Add member</button></div></section>';
         }
         if (!t.members.length) return '<section class="panel"><h2>Group members</h2><p class="empty">No members added yet.</p><div class="addbar"><button class="btn sm sign" type="button" data-add="mem">+ Add member</button></div></section>';
@@ -1820,15 +2331,20 @@
         return '<section class="panel"><h2>Group members</h2>' +
           '<p class="muted small" style="margin-top:0">The <b>Fuel Range Reference</b> sets the benchmark tank distance between fuel stops for the group. You can assign it to any rider below.</p>' +
           limiterSelectorHtml(t, lim) +
-          '<div class="members">' + t.members.map(function (m) {
+          '<div class="members">' + t.members.map(function (m, mi) {
             if (S.editKeys['mem:' + m.uid]) return memEditor(m, true);
             var isLim = lim && String(m.uid) === String(lim.uid);
+            var plate = 'MY-' + String(mi + 1).padStart(2, '0');
+            var roleBadge = m.role ? '<span class="idrole">' + esc(m.role) + '</span>' : '';
             var pill = isLim ? '<span class="pill amber">⛽ Fuel Reference</span>' : (m.pillion ? '<span class="pill">' + esc(m.pillion) + '</span>' : '');
             var setBtn = (!isLim && m.range > 0) ? '<button class="btn sm" type="button" data-picklim="' + esc(m.uid) + '" style="margin-top:4px">Set as Fuel Reference</button>' : '';
-            return '<article class="member"><h3><span class="who"><i class="av" style="background:' + avColor(m.name) + '">' + esc(String(m.name || '?').trim().charAt(0).toUpperCase()) + '</i><span>' + esc(m.name) + '</span></span>' + pill + ' <button class="pen" type="button" data-edopen="mem:' + m.uid + '" aria-label="Edit member">✎</button></h3><div>' + esc(m.bike || 'No vehicle') + '</div>' +
+            return '<article class="member idcard"><button class="pen idpen" type="button" data-edopen="mem:' + m.uid + '" aria-label="Edit member">✎</button><div class="idtop"><i class="av" style="background:' + avColor(m.name) + '">' + esc(String(m.name || '?').trim().charAt(0).toUpperCase()) + '</i>' +
+              '<div class="idwho"><b>' + esc(m.name) + '</b><span class="idbike">' + esc(m.bike || 'No vehicle set') + '</span></div>' +
+              '<div class="idplate">' + plate + '</div></div>' +
+              '<div class="idmid">' + roleBadge + pill + '</div>' +
               (m.range ? '<div class="meter ' + (isLim ? 'amber' : '') + '"><i style="width:' + m.range / max * 100 + '%"></i></div><div class="num"><b>' + m.range + ' km</b> <span class="muted small">full tank' + (m.tank ? ' · ' + m.tank + ' L' : '') + '</span></div>' : (m.tank ? '<div class="num small"><b>' + m.tank + ' L</b> <span class="muted">tank size</span></div>' : '<div class="muted small">Tank range not set</div>')) +
               (m.fuel ? '<div class="fuelnote">' + esc(m.fuel) + '</div>' : '') +
-              setBtn + '</article>';
+              setBtn + '<div class="idstripe"></div></article>';
           }).join('') + '</div><div class="addbar"><button class="btn sm sign" type="button" data-add="mem">+ Add member</button></div></section>';
       }
 
@@ -1962,8 +2478,8 @@
             : '';
 
           if (S.edit || S.editKeys['pack:' + x.i]) {
-            return '<li class="' + (x.ck ? 'done' : '') + '"><input class="tick" type="checkbox" data-pack="' + x.i + '" aria-label="Mark done for ' + esc(activeWho) + '" ' + (x.ck ? 'checked' : '') + (names.length && !activeWho ? ' disabled' : '') + '>' +
-              '<div class="it">' + inp('pack', x.i, 'item', x.p.item, 'Item name') + inp('pack', x.i, 'note', x.p.note, 'Comment (write "must" or "wajib" if essential)') + tagsHtml + (S.edit ? '' : '<div><button class="btn sm sign" type="button" data-edclose="pack:' + x.i + '">Done</button></div>') + '</div>' + whoIn +
+            return '<li class="editrow' + (x.ck ? ' done' : '') + '"><input class="tick" type="checkbox" data-pack="' + x.i + '" aria-label="Mark done for ' + esc(activeWho) + '" ' + (x.ck ? 'checked' : '') + (names.length && !activeWho ? ' disabled' : '') + '>' +
+              '<div class="it">' + inp('pack', x.i, 'item', x.p.item, 'Item name') + inp('pack', x.i, 'note', x.p.note, 'Comment (write "must" or "wajib" if essential)') + (S.edit ? '' : '<div><button class="btn sm sign" type="button" data-edclose="pack:' + x.i + '">Done</button></div>') + '</div>' + whoIn +
               '<button class="btn sm danger" data-rm="pack" data-id="' + x.i + '">Delete</button></li>';
           }
           return '<li class="' + (x.ck ? 'done' : '') + '"><input class="tick" type="checkbox" data-pack="' + x.i + '" aria-label="Mark packed (' + esc(activeWho) + '): ' + esc(x.p.item) + '" ' + (x.ck ? 'checked' : '') + (names.length && !activeWho ? ' disabled' : '') + '>' +
@@ -2169,6 +2685,7 @@
         var t = trip().data;
         $('btnEdit').setAttribute('aria-pressed', S.edit); var etx = $('btnEditTxt'); if (etx) etx.textContent = S.edit ? 'Done' : 'Edit all';
         $('main').innerHTML = (S.edit ? '<div class="banner">Edit mode active. Changes are saved and synced automatically.</div>' : '') + VIEWS[S.tab](t);
+        chatWatch();
         wireDrop();
         var dt2 = document.querySelector && document.querySelector('.daytabs'); if (dt2 && dtl) dt2.scrollLeft = dtl;
         var mn = $('main');
@@ -2177,6 +2694,7 @@
         if (S.tab === 'chat') afterChatRender();
       }
       function rerenderSoft() {
+        chatWatch();
         if (S.tab === 'chat' && $('chatLog')) { updateChat(); return; }
         var a = document.activeElement;
         if (a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox'))) { S.pendingRender = true; return; }
@@ -2190,6 +2708,35 @@
         var el = $('toast'); el.textContent = msg; el.hidden = false;
         if (undo) { var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; b.onclick = function () { el.hidden = true; undo(); }; el.appendChild(b); }
         clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, undo ? 8000 : 4500);
+      }
+      function toastAsk(msg, yesLabel, noLabel, onYes) {
+        var el = $('toast'); el.textContent = msg; el.hidden = false;
+        var by = document.createElement('button'); by.type = 'button'; by.className = 'sign'; by.textContent = yesLabel;
+        by.onclick = function () { el.hidden = true; onYes(); };
+        var bn = document.createElement('button'); bn.type = 'button'; bn.textContent = noLabel;
+        bn.onclick = function () { el.hidden = true; };
+        el.appendChild(by); el.appendChild(bn);
+        clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, 15000);
+      }
+      function remindedKey(dayId, rowUid) { return 'konvoi.remind.' + S.tripId + '.' + dayId + '_' + rowUid; }
+      function checkScheduleReminders() {
+        var tr = trip(); if (!tr) return;
+        var x = tr.data, li = liveInfo(x); if (li.mode !== 'live') return;
+        var d = li.day, m = mins(d.rows), now = new Date(), nowM = now.getHours() * 60 + now.getMinutes();
+        for (var i = 0; i < d.rows.length; i++) {
+          var r = d.rows[i];
+          if (m[i] == null || m[i] > nowM) continue;
+          if (S.state[key('d', d.id, r.uid)]) continue;
+          var rk = remindedKey(d.id, r.uid);
+          if (store.get(rk)) continue;
+          store.set(rk, '1');
+          toastAsk('Dah lepas ' + (r.t || '') + ' — ' + shortAct(r.act) + '. Tandakan siap?', 'Ya', 'Belum lagi', function () {
+            setState(key('d', d.id, r.uid), true);
+            if (S.who) sendSys('✅ ' + S.who + ' ticked: ' + shortAct(r.act));
+            render();
+          });
+          break;
+        }
       }
       function importFile(file) {
         if (!file) return;
@@ -2229,7 +2776,7 @@
           S.openCarrierMenu = null;
           document.querySelectorAll('.c-menu.open').forEach(function (m) { m.classList.remove('open'); });
         }
-        var b = e.target.closest('[data-tab],[data-day],[data-filter],[data-pick],[data-open],[data-del],[data-delyes],[data-delno],[data-add],[data-pay],[data-paycustom],[data-addpay],[data-preset],[data-addexp],[data-rm],[data-resetedit],[data-new],[data-loadsample],[data-picklim],[data-iam],[data-switchme],[data-setfilter],[data-export],[data-copylink],[data-syncnow],[data-cmenu],[data-cclose],[data-clearchat],[data-emojitoggle],[data-emoji],[data-editmsg],[data-editcancel],[data-quick],[data-modalname],[data-locstart],[data-locstop],[data-sos],[data-addfuel],[data-msg],[data-delmsg],[data-chatname],[data-edopen],[data-edclose],#btnEdit,#btnImport,#btnShareLink,#btnSyncNow');
+        var b = e.target.closest('[data-tab],[data-day],[data-filter],[data-pick],[data-open],[data-del],[data-delyes],[data-delno],[data-add],[data-pay],[data-paycustom],[data-addpay],[data-preset],[data-addexp],[data-rm],[data-resetedit],[data-new],[data-loadsample],[data-picklim],[data-iam],[data-switchme],[data-setfilter],[data-export],[data-copylink],[data-syncnow],[data-cmenu],[data-cclose],[data-recap],[data-recapclose],[data-recapdl],[data-recapshare],[data-radio],[data-radioclose],[data-radioauto],[data-zoom],[data-closezoom],[data-react],[data-replymsg],[data-replycancel],[data-pin],[data-unpin],[data-chatbell],[data-chatloc],[data-chatimg],[data-rainmust],[data-attview],[data-attall],[data-quickpack],[data-clearchat],[data-emojitoggle],[data-emoji],[data-editmsg],[data-editcancel],[data-quick],[data-modalname],[data-locstart],[data-locstop],[data-sos],[data-addfuel],[data-msg],[data-delmsg],[data-chatname],[data-edopen],[data-edclose],#btnEdit,#btnImport,#btnShareLink,#btnSyncNow');
         if (!b) return;
         var d = b.dataset;
         if (d.cmenu != null) {
@@ -2251,6 +2798,38 @@
         }
         if (d.delmsg) { queueWrite('chat/' + d.delmsg, null); S.chatSel = ''; if (S.chatEdit === d.delmsg) cancelEdit(); updateChat(); return; }
         if (d.msg) { S.chatSel = S.chatSel === d.msg ? '' : d.msg; updateChat(); return; }
+        if (d.zoom) { $('lbImg').src = b.src; $('lightbox').hidden = false; return; }
+        if (d.closezoom) { $('lightbox').hidden = true; return; }
+        if (d.react) {
+          var rp = d.react.split('|'), rk = 'chat/' + rp[0] + '/x/k' + rp[1] + '/' + fbKey(S.who || '');
+          if (!S.who) { toast('Pick your name first.'); return; }
+          var rmsg = chatList().filter(function (m) { return m.id === rp[0]; })[0], ro = rmsg && rmsg.x['k' + rp[1]];
+          queueWrite(rk, ro && ro[fbKey(S.who)] ? null : true); S.chatSel = ''; updateChat(); return;
+        }
+        if (d.replymsg) { S.chatReply = d.replymsg; S.chatSel = ''; updateChat(); var ri = $('chatIn'); if (ri) ri.focus(); return; }
+        if (d.replycancel) { S.chatReply = ''; updateChat(); return; }
+        if (d.pin) {
+          if (!isAdmin()) return;
+          var pm = chatList().filter(function (m) { return m.id === d.pin; })[0];
+          if (pm) queueWrite('pin', { n: pm.n, t: previewOf(pm).slice(0, 200), ts: Date.now() });
+          S.chatSel = ''; updateChat(); toast('Pinned.'); return;
+        }
+        if (d.unpin) { if (isAdmin()) { queueWrite('pin', null); updateChat(); } return; }
+        if (d.chatbell) {
+          if (store.get('konvoi.notif') === '1') { store.set('konvoi.notif', '0'); toast('System alerts off.'); render(); return; }
+          var done = function () { store.set('konvoi.notif', '1'); toast('Alerts on. In-app popups always work; system alerts need the app open or installed.'); render(); };
+          if (window.Notification && Notification.permission === 'default') Notification.requestPermission().then(done, done); else done();
+          return;
+        }
+        if (d.chatloc) { if (S.who) sendLocMsg(); else toast('Pick your name first.'); return; }
+        if (d.chatimg) { var fi = $('chatImgIn'); if (fi && S.who) fi.click(); return; }
+        if (d.recap) { openRecap(); return; }
+        if (d.recapclose) { var rc = $('recap'); rc.hidden = true; rc.innerHTML = ''; return; }
+        if (d.recapdl) { downloadRecap(); return; }
+        if (d.recapshare) { shareRecap(); return; }
+        if (d.radio) { openRadio(); return; }
+        if (d.radioclose) { pttStop(); S.radioOpen = false; var rr = $('radio'); rr.hidden = true; rr.innerHTML = ''; return; }
+        if (d.radioauto) { store.set('konvoi.radioauto', b.checked ? '1' : '0'); return; }
         if (d.emojitoggle) { var ep = $('emoPanel'); if (ep) ep.hidden = !ep.hidden; return; }
         if (d.emoji) {
           var et = $('chatIn');
@@ -2272,6 +2851,21 @@
             queueWrite('chat', null); S.chatSel = ''; cancelEdit(); updateChat(true); toast('Chat cleared.');
           }
           return;
+        }
+        if (d.attview) { S.attView = d.attview; S.attAll = false; render(); return; }
+        if (d.attall) { S.attAll = !S.attAll; render(); return; }
+        if (d.quickpack) {
+          var qt = trip(), qw = qt && getActiveMember(qt.data);
+          if (!qw) { toast('Pick your name first.'); return; }
+          setState(packMemberKey(d.quickpack, qw), true); toast('Marked as packed.'); render(); return;
+        }
+        if (d.rainmust) {
+          mutate(function (x) {
+            var hit = false;
+            x.pack.forEach(function (p) { if (/rain|hujan/i.test(p.item)) { hit = true; if (!isMust(p.note)) p.note = (p.note ? p.note + ' · ' : '') + 'must'; } });
+            if (!hit) x.pack.push({ uid: nextUid(x.pack), item: 'Raincoat', who: '', note: 'must' });
+          });
+          toast('Raincoat marked as must.'); render(); return;
         }
         if (d.quick) { if (S.who) sendChat(d.quick); return; }
         if (d.modalname) {
@@ -2333,7 +2927,7 @@
             if (d.add === 'pack') { var np = nextUid(x.pack); x.pack.push({ uid: np, item: '', who: '', note: '' }); S.editKeys['pack:' + np] = 1; }
             else if (d.add === 'mem') { var nm2 = nextUid(x.members); x.members.push({ uid: nm2, name: '', bike: '', pillion: '', fuel: '', range: 0, tank: 0 }); S.editKeys['mem:' + nm2] = 1; }
             else if (d.add === 'exp') x.expenses.push({ uid: nextUid(x.expenses), item: '', amount: 0, who: '', note: '' });
-            else if (d.add === 'note') { x.notes = x.notes.concat(x.packNotes); x.packNotes = []; x.notes.push(''); }
+            else if (d.add === 'note') { x.notes = x.notes.concat(x.packNotes); x.packNotes = []; x.notes.push(''); S.editKeys['note:' + (x.notes.length - 1)] = 1; }
             else if (d.add === 'row') { var dy = findDay(x, d.did); if (dy) { var nu = nextUid(dy.rows); dy.rows.push({ uid: nu, t: '', act: '', alt: '', note: '', loc: '' }); S.editKeys['row:' + nu] = 1; } }
             else if (d.add === 'day') { var n = x.days.reduce(function (m, y) { return Math.max(m, +y.id.slice(1)); }, 0) + 1; x.days.push({ id: 'd' + n, name: '', label: 'Day ' + n, sub: '', date: '', title: '', stay: '', gmap: '', waze: '', rows: [] }); S.day = 'd' + n; S.editKeys['day:d' + n] = 1; }
           }, true);
@@ -2441,6 +3035,10 @@
         if (el.dataset.done) {
           var p = el.dataset.done.split('_');
           setState(key('d', p[0], p[1]), el.checked);
+          if (el.checked && S.who) {
+            var tt = trip(), dd0 = tt && tt.data.days.filter(function (x) { return x.id === p[0]; })[0], rr0 = dd0 && byUid(dd0.rows, p[1]);
+            if (rr0) sendSys('✅ ' + S.who + ' ticked: ' + shortAct(rr0.act));
+          }
           render();
         } else if (el.dataset.pack != null && el.dataset.pack !== '') {
           var curTrip = trip();
@@ -2498,13 +3096,14 @@
           var ex = chatList().filter(function (m) { return m.id === S.chatEdit; })[0];
           if (!ex) { toast('That message no longer exists.'); cancelEdit(); return; }
           if (ex.t !== v) { queueWrite('chat/' + S.chatEdit + '/t', v.slice(0, 1000)); queueWrite('chat/' + S.chatEdit + '/e', true); }
-          cancelEdit(); updateChat(); return;
+          cancelEdit(); clearTyping(); updateChat(); return;
         }
         sendChat(v); ta.value = ''; ta.style.height = ''; ta.focus();
       });
       document.addEventListener('input', function (e) {
         if (e.target.id !== 'chatIn') return;
         var ta = e.target; ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
+        if (ta.value.trim() && !S.chatEdit) noteTyping();
       });
       document.addEventListener('keydown', function (e) {
         if (e.target.id !== 'chatIn' || e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
@@ -2513,6 +3112,14 @@
         var f = $('chatForm'); if (f && f.requestSubmit) f.requestSubmit();
       });
 
+      document.addEventListener('change', function (e) {
+        if (e.target.id !== 'chatImgIn') return;
+        var f = e.target.files && e.target.files[0]; e.target.value = '';
+        if (!f || !S.who) return;
+        toast('Preparing photo…');
+        compressImg(f, function (d) { if (!d) { toast('Could not use that photo.'); return; } sendChat('', { img: d }); toast('Photo sent.'); });
+      });
+      setInterval(function () { var te = $('chatTyping'); if (S.tab === 'chat' && te) te.textContent = typingText(); }, 3000);
       window.addEventListener('resize', fitChat);
       if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { fitChat(); var l = $('chatLog'); if (l) l.scrollTop = l.scrollHeight; });
       document.addEventListener('focusin', function (e) {
@@ -2540,7 +3147,7 @@
 
       render();
       connectLiveSync();
-      setInterval(function () { if (S.tab === 'summary' || S.tab === 'schedule' || S.tab === 'ride') rerenderSoft(); }, 60000);
+setInterval(function () { if (S.tab === 'summary' || S.tab === 'schedule' || S.tab === 'ride') rerenderSoft(); checkScheduleReminders(); }, 60000);
     })();
   </script>
   <script>

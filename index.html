@@ -1891,11 +1891,12 @@
         var list = fmAllStations(), cur = S.fmUrl || '';
         var chips = list.map(function (s, i) {
           return '<button type="button" class="qchip fmchip' + (s.u === cur && S.fmPlaying ? ' act' : '') + '" data-fmplay="' + esc(s.u) + '" data-fmname="' + esc(s.n) + '">' +
-            (s.u === cur && S.fmPlaying ? '⏸ ' : '▶ ') + esc(s.n) + (i >= FM_BUILTIN.length ? ' <span data-fmdel="' + i + '" style="margin-left:4px">✕</span>' : '') + '</button>';
+            (s.u === cur && S.fmPlaying ? '⏸ ' : '▶ ') + esc(s.n) + (i >= FM_BUILTIN.length ? ' <span data-fmdel="' + (i - FM_BUILTIN.length) + '" style="margin-left:4px">✕</span>' : '') + '</button>';
         }).join('');
         return '<section class="panel"><h2>📻 Internet radio</h2>' +
           '<p class="muted small" style="margin-top:0">Streaming over mobile data, not a real FM receiver. Commercial stations (Era, Hitz, Hot FM, MY FM…) moved to their own apps and no longer offer an open web link as far as I could find — paste one you find yourself below.</p>' +
           (chips ? '<div class="quick" style="padding:0 0 10px">' + chips + '</div>' : '') +
+          '<div class="links" style="margin:0 0 10px"><a class="btn sm" href="https://radioonline.my/" target="_blank" rel="noopener">🔗 Buka radioonline.my</a></div>' +
           (cur ? '<div class="fmnow"><span>' + (S.fmPlaying ? '▶ Playing' : '⏸ Paused') + ': <b>' + esc(S.fmName || '') + '</b></span><button class="btn sm" type="button" data-fmstop="1">Stop</button></div>' : '') +
           '<div class="chat-name" style="margin-top:10px"><input class="ed" id="fmNameIn" type="text" maxlength="30" placeholder="Station name"><input class="ed" id="fmUrlIn" type="text" maxlength="300" placeholder="Stream link (.mp3 / .aac / .m3u8)"><button class="btn sm sign" type="button" data-fmadd="1">+ Add</button></div>' +
           '</section>';

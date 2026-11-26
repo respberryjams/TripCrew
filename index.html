@@ -690,17 +690,32 @@
     .reccard { width: min(100%, 460px); }
     .recapcv { width: 100%; display: block; border-radius: 10px; background: var(--bar); }
 
-    .fmnow { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; margin: 10px 0 4px; border: 1px solid var(--sign); border-left: 4px solid var(--sign); border-radius: 3px; font-size: .9rem; background: var(--accent-soft); }
-    .fmchip span { opacity: .7; }
-
-    .fmgroup { margin-top: 14px; }
+    .fmgroup { margin-top: 16px; }
     .fmgroup:first-of-type { margin-top: 6px; }
-    .fmgrouplabel { font: 700 .78rem var(--body); color: var(--mute); letter-spacing: .2px; margin-bottom: 2px; }
-    .fmlist li { padding: 7px 0; gap: 8px; align-items: center; }
-    .fmlist li.fmplaying { border-radius: 10px; margin: 0 -8px; padding: 7px 8px; background: var(--accent-soft); }
-    .fmplaybtn { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: .8rem; display: grid; place-items: center; cursor: pointer; }
+    .fmgrouplabel { font: 700 .78rem var(--body); color: var(--mute); letter-spacing: .2px; margin-bottom: 6px; }
+    .fmrow { display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
+    .fmrow::-webkit-scrollbar { display: none; }
+    .fmtile { flex: none; width: 88px; display: grid; gap: 6px; justify-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
+    .fmtileart { position: relative; width: 76px; height: 76px; border-radius: 12px; display: grid; place-items: center; font-size: 1.7rem; color: #fff; border: 1px solid rgba(0,0,0,.2); box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+    .fmtile.act .fmtileart { outline: 2px solid var(--sign); outline-offset: 2px; }
+    .fmtilename { font: 600 .74rem var(--body); text-align: center; line-height: 1.15; max-width: 86px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .fmtiledel { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: #fff; font-size: .62rem; display: grid; place-items: center; border: 1px solid var(--surface); }
+    .fmeq, .fmeqtile { display: flex; gap: 2px; align-items: flex-end; height: 14px; }
+    .fmeq i, .fmeqtile i { width: 3px; background: currentColor; border-radius: 1px; animation: fmeqbar .9s ease-in-out infinite; }
+    .fmeq i:nth-child(2), .fmeqtile i:nth-child(2) { animation-delay: .15s; }
+    .fmeq i:nth-child(3), .fmeqtile i:nth-child(3) { animation-delay: .3s; }
+    @keyframes fmeqbar { 0%, 100% { height: 4px; } 50% { height: 13px; } }
+    @media (prefers-reduced-motion: reduce) { .fmeq i, .fmeqtile i { animation: none; height: 9px; } }
+    .fmadd { margin-top: 6px; padding-top: 12px; border-top: 1px dashed var(--line); }
+
+    .fmbar { position: fixed; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom, 0px)); z-index: 12; padding: 8px 14px; background: var(--surface); border-top: 1px solid var(--line-strong); box-shadow: 0 -6px 18px rgba(0,0,0,.25); }
+    .fmbar[hidden] { display: none; }
+    .fmbarin { display: flex; align-items: center; gap: 10px; max-width: 640px; margin: 0 auto; }
+    .fmbarart { flex: none; width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-size: 1.1rem; }
+    .fmbartxt { min-width: 0; overflow: hidden; }
+    .fmbartxt b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fmplaybtn { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: .85rem; display: grid; place-items: center; cursor: pointer; }
     .fmplaybtn.act { background: var(--sign); border-color: var(--sign); color: var(--bar); }
-    .fmadd { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line); }
 
     .idseen { font-size: .76rem; color: rgba(243,234,217,.6); margin: -4px 0 8px; }
 
@@ -764,6 +779,7 @@
   <div class="radio" id="radio" hidden></div>
   <div class="radio" id="recap" hidden></div>
   <div class="radio" id="bbmap" hidden></div>
+  <div class="fmbar" id="fmbar" hidden></div>
   <div class="who-modal" id="whoModal" hidden role="dialog" aria-modal="true" aria-labelledby="whoTitle"><div class="who-card" id="whoCard"></div></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -1910,28 +1926,56 @@
       ];
       function fmCustomList() { try { return JSON.parse(store.get('konvoi.fmlist') || '[]'); } catch (e) { return []; } }
       function fmAllStations() { return FM_BUILTIN.concat(fmCustomList()); }
-      function fmRow(s, i, isCustom) {
+      function fmTileStyle(name) { return 'background:' + avColor(name) + ';background-image:linear-gradient(145deg, rgba(255,255,255,.18), rgba(0,0,0,.28))'; }
+      function fmEq(cls) { return '<span class="' + cls + '"><i></i><i></i><i></i></span>'; }
+      function fmTile(s, i, isCustom) {
         var cur = S.fmUrl || '', playing = s.u === cur && S.fmPlaying;
-        return '<li class="' + (playing ? 'fmplaying' : '') + '"><button type="button" class="fmplaybtn' + (playing ? ' act' : '') + '" data-fmplay="' + esc(s.u) + '" data-fmname="' + esc(s.n) + '" aria-label="' + (playing ? 'Pause' : 'Play') + '">' + (playing ? '⏸' : '▶') + '</button>' +
-          '<span class="grow">' + esc(s.n) + '</span>' +
-          (isCustom ? '<button type="button" class="linkbtn" data-fmdel="' + i + '" aria-label="Delete">✕</button>' : '') + '</li>';
+        return '<button type="button" class="fmtile' + (playing ? ' act' : '') + '" data-fmplay="' + esc(s.u) + '" data-fmname="' + esc(s.n) + '" aria-label="' + (playing ? 'Pause' : 'Play') + ' ' + esc(s.n) + '">' +
+          '<span class="fmtileart" style="' + fmTileStyle(s.n) + '">' + (playing ? fmEq('fmeqtile') : '📻') +
+          (isCustom ? '<span class="fmtiledel" data-fmdel="' + i + '" aria-label="Delete">✕</span>' : '') + '</span>' +
+          '<span class="fmtilename">' + esc(s.n) + '</span></button>';
       }
-      function fmPlayerHtml() {
-        var custom = fmCustomList(), cur = S.fmUrl || '';
-        var nowBar = cur ? '<div class="fmnow"><span>' + (S.fmPlaying ? '▶ Sedang main' : '⏸ Dijeda') + ': <b>' + esc(S.fmName || '') + '</b></span><button class="btn sm" type="button" data-fmstop="1">⏹ Stop</button></div>' : '';
+      function fmGroupsHtml() {
+        var q = (S.fmSearch || '').trim().toLowerCase();
+        if (q) {
+          var custom = fmCustomList(), customIdx = {};
+          custom.forEach(function (s, i) { customIdx[s.u] = i; });
+          var hits = fmAllStations().filter(function (s) { return s.n.toLowerCase().indexOf(q) >= 0; });
+          if (!hits.length) return '<p class="empty">Takde stesen jumpa untuk "' + esc(S.fmSearch) + '".</p>';
+          var tiles = hits.map(function (s) { var ci = customIdx.hasOwnProperty(s.u) ? customIdx[s.u] : -1; return fmTile(s, ci, ci >= 0); }).join('');
+          return '<div class="fmgroup"><div class="fmgrouplabel">Hasil carian</div><div class="fmrow">' + tiles + '</div></div>';
+        }
         var nets = [], seen = {};
         FM_BUILTIN.forEach(function (s) { if (!seen[s.net]) { seen[s.net] = 1; nets.push(s.net); } });
         var groups = nets.map(function (net) {
-          var rows = FM_BUILTIN.filter(function (s) { return s.net === net; }).map(function (s) { return fmRow(s, 0, false); }).join('');
-          return '<div class="fmgroup"><div class="fmgrouplabel">' + esc(net) + '</div><ul class="list fmlist">' + rows + '</ul></div>';
+          var tiles = FM_BUILTIN.filter(function (s) { return s.net === net; }).map(function (s) { return fmTile(s, 0, false); }).join('');
+          return '<div class="fmgroup"><div class="fmgrouplabel">' + esc(net) + '</div><div class="fmrow">' + tiles + '</div></div>';
         }).join('');
-        var customHtml = custom.length ? '<div class="fmgroup"><div class="fmgrouplabel">Stesen anda tambah</div><ul class="list fmlist">' +
-          custom.map(function (s, i) { return fmRow(s, i, true); }).join('') + '</ul></div>' : '';
+        var custom2 = fmCustomList();
+        var customHtml = custom2.length ? '<div class="fmgroup"><div class="fmgrouplabel">Stesen anda tambah</div><div class="fmrow">' +
+          custom2.map(function (s, i) { return fmTile(s, i, true); }).join('') + '</div></div>' : '';
+        return groups + customHtml;
+      }
+      function updateFmGroups() { var g = $('fmGroups'); if (g) g.innerHTML = fmGroupsHtml(); }
+      function fmPlayerHtml() {
         return '<section class="panel"><h2>📻 Internet radio</h2>' +
-          '<p class="muted small" style="margin-top:0">Streaming over mobile data, not a real FM receiver. Some links were user-supplied and haven\'t been verified from here — kalau satu station tak nak main, cuba yang lain.</p>' +
-          nowBar + groups + customHtml +
+          '<p class="muted small" style="margin-top:0">Streaming over mobile data, bukan radio FM sebenar. Sesetengah pautan disumbang pengguna dan belum disahkan dari sini — kalau satu stesen tak nak main, cuba yang lain.</p>' +
+          '<input class="ed" id="fmSearchIn" type="text" placeholder="🔍 Cari stesen…" value="' + esc(S.fmSearch || '') + '" style="margin-bottom:8px">' +
+          '<div id="fmGroups">' + fmGroupsHtml() + '</div>' +
           '<div class="fmadd"><div class="fmgrouplabel">Tambah stesen sendiri</div><div class="chat-name"><input class="ed" id="fmNameIn" type="text" maxlength="30" placeholder="Nama stesen"><input class="ed" id="fmUrlIn" type="text" maxlength="300" placeholder="Pautan stream (.mp3 / .aac / .m3u8)"><button class="btn sm sign" type="button" data-fmadd="1">+ Add</button></div></div>' +
           '</section>';
+      }
+      function fmBarHtml() {
+        if (!S.fmUrl) return '';
+        return '<div class="fmbarin"><span class="fmbarart" style="' + fmTileStyle(S.fmName || '') + '">' + (S.fmPlaying ? fmEq('fmeq') : '📻') + '</span>' +
+          '<span class="grow fmbartxt"><b>' + esc(S.fmName || '') + '</b><br><span class="muted small">' + (S.fmPlaying ? 'Sedang main' : 'Dijeda') + '</span></span>' +
+          '<button class="fmplaybtn act" type="button" data-fmbartoggle="1" aria-label="' + (S.fmPlaying ? 'Pause' : 'Play') + '">' + (S.fmPlaying ? '⏸' : '▶') + '</button>' +
+          '<button class="linkbtn" type="button" data-fmstop="1" aria-label="Stop">✕</button></div>';
+      }
+      function renderFmBar() {
+        var b = $('fmbar'); if (!b) return;
+        if (!S.fmUrl) { b.hidden = true; b.innerHTML = ''; return; }
+        b.hidden = false; b.innerHTML = fmBarHtml();
       }
       function fmAudioEl() {
         var a = $('fmAudio');
@@ -2888,6 +2932,7 @@
       function render() {
         renderHeader();
         renderWhoModal();
+        renderFmBar();
         var dtEl = document.querySelector && document.querySelector('.daytabs'), dtl = dtEl ? dtEl.scrollLeft : 0;
         if (!trip()) { $('main').innerHTML = viewWelcome(); wireDrop(); return; }
         var t = trip().data;
@@ -2985,7 +3030,7 @@
           S.openCarrierMenu = null;
           document.querySelectorAll('.c-menu.open').forEach(function (m) { m.classList.remove('open'); });
         }
-        var b = e.target.closest('[data-tab],[data-day],[data-filter],[data-pick],[data-open],[data-del],[data-delyes],[data-delno],[data-add],[data-pay],[data-paycustom],[data-addpay],[data-preset],[data-addexp],[data-rm],[data-resetedit],[data-new],[data-loadsample],[data-picklim],[data-iam],[data-switchme],[data-setfilter],[data-export],[data-copylink],[data-syncnow],[data-cmenu],[data-cclose],[data-recap],[data-recapclose],[data-recapdl],[data-recapshare],[data-shiftyes],[data-shiftno],[data-wxview],[data-fmplay],[data-fmdel],[data-fmstop],[data-fmadd],[data-radio],[data-radioclose],[data-radioauto],[data-openbb],[data-bbclose],[data-zoom],[data-closezoom],[data-react],[data-replymsg],[data-replycancel],[data-pin],[data-unpin],[data-chatbell],[data-chatloc],[data-chatimg],[data-rainmust],[data-attview],[data-attall],[data-quickpack],[data-clearchat],[data-emojitoggle],[data-emoji],[data-editmsg],[data-editcancel],[data-quick],[data-modalname],[data-locstart],[data-locstop],[data-sos],[data-addfuel],[data-msg],[data-delmsg],[data-chatname],[data-edopen],[data-edclose],#btnEdit,#btnImport,#btnShareLink,#btnSyncNow');
+        var b = e.target.closest('[data-tab],[data-day],[data-filter],[data-pick],[data-open],[data-del],[data-delyes],[data-delno],[data-add],[data-pay],[data-paycustom],[data-addpay],[data-preset],[data-addexp],[data-rm],[data-resetedit],[data-new],[data-loadsample],[data-picklim],[data-iam],[data-switchme],[data-setfilter],[data-export],[data-copylink],[data-syncnow],[data-cmenu],[data-cclose],[data-recap],[data-recapclose],[data-recapdl],[data-recapshare],[data-shiftyes],[data-shiftno],[data-wxview],[data-fmplay],[data-fmdel],[data-fmstop],[data-fmbartoggle],[data-fmadd],[data-radio],[data-radioclose],[data-radioauto],[data-openbb],[data-bbclose],[data-zoom],[data-closezoom],[data-react],[data-replymsg],[data-replycancel],[data-pin],[data-unpin],[data-chatbell],[data-chatloc],[data-chatimg],[data-rainmust],[data-attview],[data-attall],[data-quickpack],[data-clearchat],[data-emojitoggle],[data-emoji],[data-editmsg],[data-editcancel],[data-quick],[data-modalname],[data-locstart],[data-locstop],[data-sos],[data-addfuel],[data-msg],[data-delmsg],[data-chatname],[data-edopen],[data-edclose],#btnEdit,#btnImport,#btnShareLink,#btnSyncNow');
         if (!b) return;
         var d = b.dataset;
         if (d.cmenu != null) {
@@ -3039,6 +3084,7 @@
         if (d.fmplay) { if (S.radioOpen) { pttStop(); S.radioOpen = false; var rr2 = $('radio'); rr2.hidden = true; rr2.innerHTML = ''; } fmPlay(d.fmplay, d.fmname); return; }
         if (d.fmdel) { fmRemove(+d.fmdel); return; }
         if (d.fmstop) { fmStop(); return; }
+        if (d.fmbartoggle) { if (S.fmUrl) fmPlay(S.fmUrl, S.fmName); return; }
         if (d.fmadd) {
           var ni = $('fmNameIn'), ui = $('fmUrlIn');
           fmAdd((ni && ni.value || '').trim(), (ui && ui.value || '').trim());
@@ -3330,6 +3376,7 @@
         sendChat(v); ta.value = ''; ta.style.height = ''; ta.focus();
       });
       document.addEventListener('input', function (e) {
+        if (e.target.id === 'fmSearchIn') { S.fmSearch = e.target.value; updateFmGroups(); return; }
         if (e.target.id !== 'chatIn') return;
         var ta = e.target; ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
         if (ta.value.trim() && !S.chatEdit) noteTyping();

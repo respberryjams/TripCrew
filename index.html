@@ -15,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800;900&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
     :root {
       color-scheme: light;
@@ -688,6 +689,24 @@
     /* ---------- trip recap ---------- */
     .reccard { width: min(100%, 460px); }
     .recapcv { width: 100%; display: block; border-radius: 10px; background: var(--bar); }
+
+    .fmnow { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; border: 1px dashed var(--line-strong); border-radius: 3px; font-size: .9rem; }
+    .fmchip span { opacity: .7; }
+
+    .idseen { font-size: .76rem; color: rgba(243,234,217,.6); margin: -4px 0 8px; }
+
+    .wx-shift { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,.15); display: grid; gap: 6px; font-size: .88rem; font-weight: 500; }
+
+    .wxtable { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    .wxtable td { padding: 7px 6px; border-top: 1px solid var(--line); white-space: nowrap; }
+    .wxtable td:first-child { font-weight: 700; }
+
+    .bbcard { width: min(100%, 560px); }
+    .bbmap { height: 56vh; min-height: 300px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-strong); margin-top: 10px; }
+    .bbmap .leaflet-popup-content-wrapper { background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); }
+    .bbmap .leaflet-popup-tip { background: var(--surface); }
+    .bbpin { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.5); font-size: 15px; }
+    .bbpin.stale { opacity: .55; filter: grayscale(.4); }
   </style>
 </head>
 <body>
@@ -735,9 +754,11 @@
   <div class="lightbox" id="lightbox" hidden data-closezoom="1"><img id="lbImg" alt=""></div>
   <div class="radio" id="radio" hidden></div>
   <div class="radio" id="recap" hidden></div>
+  <div class="radio" id="bbmap" hidden></div>
   <div class="who-modal" id="whoModal" hidden role="dialog" aria-modal="true" aria-labelledby="whoTitle"><div class="who-card" id="whoCard"></div></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     /* Pure parser: sheets = { sheetName: rows[][] } -> trip object */
     function parseTrip(sheets, fileName) {
@@ -1488,15 +1509,23 @@
         var g = function (k) { return w.daily[k][i]; };
         return { code: g('weather_code'), hi: Math.round(g('temperature_2m_max')), lo: Math.round(g('temperature_2m_min')), pop: g('precipitation_probability_max') || 0, mm: g('precipitation_sum') || 0, wind: Math.round(g('wind_speed_10m_max') || 0) };
       }
+      function hhmmToMin(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+      function minToHhmm(m) { m = Math.max(300, m); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
       function wxAlerts(t) {
-        var out = [], rain = false;
+        var out = [], rain = false, shifts = [];
         t.days.forEach(function (d) {
           var pl = dayPlace(t, d), w = wxDay(pl, d.date); if (!w) return;
-          if (w.pop >= 60 || w.mm >= 8) { rain = true; out.push('🌧️ ' + d.label + ' (' + pl.split(',').pop().trim() + '): ' + w.pop + '% chance of rain. Bring a raincoat.'); }
+          if (w.pop >= 60 || w.mm >= 8) {
+            rain = true; out.push('🌧️ ' + d.label + ' (' + pl.split(',').pop().trim() + '): ' + w.pop + '% chance of rain. Bring a raincoat.');
+            var r0 = d.rows[0], m0 = r0 ? hhmmToMin(r0.t) : null;
+            if (r0 && m0 != null && m0 >= 420 && m0 <= 660 && !S.state[key('shiftsk', d.id, r0.uid)]) {
+              shifts.push({ dayId: d.id, rowUid: r0.uid, label: d.label, act: shortAct(r0.act), from: r0.t, to: minToHhmm(m0 - 60) });
+            }
+          }
           if (w.hi >= 34) out.push('🥵 ' + d.label + ': hot, up to ' + w.hi + '°C. Carry extra water.');
           if (w.wind >= 40) out.push('💨 ' + d.label + ': strong wind up to ' + w.wind + ' km/h.');
         });
-        return { list: out, rain: rain };
+        return { list: out, rain: rain, shifts: shifts };
       }
       function wxLinks(place) {
         var w = WX[place], q = encodeURIComponent(place), has = w && w.lat != null;
@@ -1698,7 +1727,30 @@
         if (near || force) l.scrollTop = l.scrollHeight;
         markChatSeen(); renderHeader();
       }
+      function touchPresence() {
+        if (!S.who) return;
+        var now = Date.now();
+        if (now - (S.lastPresTouch || 0) < 45000) return;
+        S.lastPresTouch = now;
+        queueWrite('presence/' + fbKey(S.who), now);
+      }
+      function lastSeenAgo(name) {
+        var p = R && R.presence, ts = p && typeof p === 'object' ? +p[fbKey(name)] : 0;
+        return ts > 0 ? ts : 0;
+      }
+      function lastSeenText(name) {
+        var ts = lastSeenAgo(name);
+        if (!ts) return '';
+        if (String(name).toLowerCase() === String(S.who || '').toLowerCase()) return 'You · active now';
+        var mins = Math.max(0, Math.round((Date.now() - ts) / 60000));
+        if (mins < 2) return 'Active just now';
+        if (mins < 60) return 'Active ' + mins + ' min ago';
+        var hrs = Math.round(mins / 60);
+        if (hrs < 24) return 'Active ' + hrs + ' h ago';
+        return 'Active ' + Math.round(hrs / 24) + ' d ago';
+      }
       function sendChat(text, extra) {
+        touchPresence();
         var ts = Date.now(), id = ('0000000000000' + ts).slice(-13) + '-' + Math.random().toString(36).slice(2, 6);
         var o = { n: S.who, t: String(text || '').slice(0, 1000), ts: ts };
         if (S.chatReply) { var rm = chatList().filter(function (m) { return m.id === S.chatReply; })[0]; if (rm) o.r = { id: rm.id, n: rm.n, t: previewOf(rm).slice(0, 80) }; S.chatReply = ''; }
@@ -1830,6 +1882,46 @@
         }, 'image/png');
       }
 
+
+      /* ---------- internet radio (streamed over data, not real FM hardware) ---------- */
+      var FM_BUILTIN = [{ n: 'RTM TraXX FM', u: 'https://27253.live.streamtheworld.com/TRAXX_FMAAC_SC' }];
+      function fmCustomList() { try { return JSON.parse(store.get('konvoi.fmlist') || '[]'); } catch (e) { return []; } }
+      function fmAllStations() { return FM_BUILTIN.concat(fmCustomList()); }
+      function fmPlayerHtml() {
+        var list = fmAllStations(), cur = S.fmUrl || '';
+        var chips = list.map(function (s, i) {
+          return '<button type="button" class="qchip fmchip' + (s.u === cur && S.fmPlaying ? ' act' : '') + '" data-fmplay="' + esc(s.u) + '" data-fmname="' + esc(s.n) + '">' +
+            (s.u === cur && S.fmPlaying ? '⏸ ' : '▶ ') + esc(s.n) + (i >= FM_BUILTIN.length ? ' <span data-fmdel="' + i + '" style="margin-left:4px">✕</span>' : '') + '</button>';
+        }).join('');
+        return '<section class="panel"><h2>📻 Internet radio</h2>' +
+          '<p class="muted small" style="margin-top:0">Streaming over mobile data, not a real FM receiver. Commercial stations (Era, Hitz, Hot FM, MY FM…) moved to their own apps and no longer offer an open web link as far as I could find — paste one you find yourself below.</p>' +
+          (chips ? '<div class="quick" style="padding:0 0 10px">' + chips + '</div>' : '') +
+          (cur ? '<div class="fmnow"><span>' + (S.fmPlaying ? '▶ Playing' : '⏸ Paused') + ': <b>' + esc(S.fmName || '') + '</b></span><button class="btn sm" type="button" data-fmstop="1">Stop</button></div>' : '') +
+          '<div class="chat-name" style="margin-top:10px"><input class="ed" id="fmNameIn" type="text" maxlength="30" placeholder="Station name"><input class="ed" id="fmUrlIn" type="text" maxlength="300" placeholder="Stream link (.mp3 / .aac / .m3u8)"><button class="btn sm sign" type="button" data-fmadd="1">+ Add</button></div>' +
+          '</section>';
+      }
+      function fmAudioEl() {
+        var a = $('fmAudio');
+        if (!a) { a = document.createElement('audio'); a.id = 'fmAudio'; a.preload = 'none'; document.body.appendChild(a); }
+        return a;
+      }
+      function fmPlay(url, name) {
+        var a = fmAudioEl();
+        if (S.fmUrl === url && S.fmPlaying) { a.pause(); S.fmPlaying = false; render(); return; }
+        a.src = url; a.play().then(function () { S.fmUrl = url; S.fmName = name; S.fmPlaying = true; render(); })
+          .catch(function () { toast('Could not play that stream. The link may be down or blocked.'); S.fmPlaying = false; render(); });
+      }
+      function fmStop() { var a = $('fmAudio'); if (a) { a.pause(); a.removeAttribute('src'); } S.fmPlaying = false; render(); }
+      function fmAdd(name, url) {
+        if (!/^https:\/\//.test(url)) { toast('Stream link must start with https://'); return; }
+        var l = fmCustomList(); l.push({ n: name.slice(0, 30) || 'Station', u: url.slice(0, 300) });
+        store.set('konvoi.fmlist', JSON.stringify(l)); render();
+      }
+      function fmRemove(i) {
+        var l = fmCustomList(); l.splice(i, 1); store.set('konvoi.fmlist', JSON.stringify(l));
+        if (S.fmUrl && fmAllStations().every(function (s) { return s.u !== S.fmUrl; })) fmStop(); else render();
+      }
+
       /* ---------- convoy radio: push-to-talk voice clips ---------- */
       var rec = null, recTimer = null, recChunks = [];
       function beepTone(f, ms) {
@@ -1857,6 +1949,62 @@
           '<label class="rauto"><input type="checkbox" data-radioauto="1"' + (store.get('konvoi.radioauto') !== '0' ? ' checked' : '') + '> Main automatik bila klip masuk</label>' +
           '<div class="small muted" style="margin:10px 0 4px">Klip terkini</div><div id="radioList"></div></div>';
         paintRadioList();
+      }
+
+      /* bird's eye live map (Leaflet + OpenStreetMap) */
+      var bbMap = null, bbMarkers = {}, bbFitDone = false;
+      function bbPinIcon(o, fresh) {
+        var bg = avColor(o.n);
+        return window.L.divIcon({
+          className: '', html: '<div class="bbpin' + (fresh ? '' : ' stale') + '" style="background:' + bg + '">🏍️</div>',
+          iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -16]
+        });
+      }
+      function bbCurrentLocs() {
+        return (R.loc && typeof R.loc === 'object') ? Object.keys(R.loc).map(function (k) { return R.loc[k]; }).filter(function (o) { return o && typeof o === 'object' && o.lat != null; }) : [];
+      }
+      function refreshBbMarkers() {
+        if (!bbMap || !window.L) return;
+        var locs = bbCurrentLocs(), seen = {}, pts = [];
+        locs.forEach(function (o) {
+          var fresh = Date.now() - (o.ts || 0) < 5 * 60000;
+          seen[o.n] = 1;
+          var ll = [o.lat, o.lng];
+          pts.push(ll);
+          if (bbMarkers[o.n]) {
+            bbMarkers[o.n].setLatLng(ll).setIcon(bbPinIcon(o, fresh));
+          } else {
+            bbMarkers[o.n] = window.L.marker(ll, { icon: bbPinIcon(o, fresh) }).addTo(bbMap);
+          }
+          bbMarkers[o.n].setPopupContent('<b>' + esc(o.n) + '</b><br>' + (fresh ? 'Live' : 'Stale') + ' · ' + esc(timeAgo(o.ts || 0)));
+        });
+        Object.keys(bbMarkers).forEach(function (n) { if (!seen[n]) { bbMap.removeLayer(bbMarkers[n]); delete bbMarkers[n]; } });
+        if (!bbFitDone && pts.length) {
+          bbFitDone = true;
+          if (pts.length === 1) bbMap.setView(pts[0], 14); else bbMap.fitBounds(pts, { padding: [30, 30] });
+        }
+      }
+      function openBirdsEye() {
+        var o = $('bbmap'); if (!o) return;
+        S.bbOpen = true; o.hidden = false;
+        o.innerHTML = '<div class="rcard bbcard"><div class="rhead"><b>🗺️ Bird\'s eye view</b><button class="linkbtn" type="button" data-bbclose="1" aria-label="Close">✕</button></div>' +
+          '<p class="muted small" style="margin:4px 0 0">Live positions of everyone currently sharing. Pan and zoom freely — it won\'t re-centre on its own.</p>' +
+          '<div class="bbmap" id="bbCanvas"></div></div>';
+        if (!window.L) { $('bbCanvas').innerHTML = '<p class="empty" style="padding:16px">Map library didn\'t load. Check your internet connection.</p>'; return; }
+        bbMarkers = {}; bbFitDone = false;
+        bbMap = window.L.map('bbCanvas', { zoomControl: true });
+        window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19, attribution: '© OpenStreetMap'
+        }).addTo(bbMap);
+        bbMap.setView([3.139, 101.6869], 11);
+        refreshBbMarkers();
+        setTimeout(function () { if (bbMap) bbMap.invalidateSize(); }, 80);
+      }
+      function closeBirdsEye() {
+        S.bbOpen = false;
+        var o = $('bbmap'); if (o) { o.hidden = true; o.innerHTML = ''; }
+        if (bbMap) { bbMap.remove(); bbMap = null; }
+        bbMarkers = {}; bbFitDone = false;
       }
       function autoAud(m) {
         if (store.get('konvoi.radioauto') === '0' || !m.aud || !AUD_RE.test(m.aud)) return;
@@ -1990,6 +2138,7 @@
       }
       function startShare() {
         if (!S.who) { toast('Pick your name first.'); return; }
+        touchPresence();
         if (!navigator.geolocation) { toast('Location is not supported on this device.'); return; }
         S.lastLocSend = 0;
         sendSys('📍 ' + S.who + ' started sharing live location');
@@ -2031,15 +2180,17 @@
           return '<li><span class="grow"><b>' + esc(o.n) + '</b> <span class="pill ' + (fresh ? 'ok' : 'amber') + '">' + (fresh ? 'Live' : 'Stale') + '</span> <span class="muted small">' + esc(timeAgo(o.ts || 0)) + '</span></span>' +
             '<a class="btn sm" href="https://www.google.com/maps?q=' + esc(o.lat) + ',' + esc(o.lng) + '" target="_blank" rel="noopener">📍 Maps</a></li>';
         }).join('') + '</ul>' : '<p class="empty">Nobody is sharing yet.</p>';
+        var fm = fmPlayerHtml();
+        var mapBtn = locs.length ? '<button class="btn" type="button" data-openbb="1">🗺️ Bird\'s eye map</button>' : '';
         var live = '<section class="panel"><h2>📍 Live location</h2>' +
-          (me ? '<div class="links"><button class="btn sign" type="button" ' + (sharing ? 'data-locstop="1">Stop sharing' : 'data-locstart="1">Share my location') + '</button><span class="muted small" style="align-self:center">as <b>' + esc(me) + '</b></span></div>' : picker) +
+          (me ? '<div class="links"><button class="btn sign" type="button" ' + (sharing ? 'data-locstop="1">Stop sharing' : 'data-locstart="1">Share my location') + '</button>' + mapBtn + '<span class="muted small" style="align-self:center">as <b>' + esc(me) + '</b></span></div>' : picker) +
           locList + '<p class="muted small" style="margin:8px 0 0">Updates about every 15 seconds while this page stays open on your screen. Sharing stops when you close it.</p></section>';
 
         /* safety */
         var safety = '<section class="panel"><h2>🆘 Emergency</h2>' +
           '<div class="links"><button class="btn danger" type="button" data-sos="1">🆘 Send SOS to chat</button><a class="btn" href="tel:999">Call 999</a><a class="btn" href="tel:112">Call 112</a></div>' +
           '<p class="muted small" style="margin-bottom:0">SOS posts your location link in the group chat so everyone sees it.</p></section>';
-                return safety + live;
+                return safety + fm + live;
       }
 
       function heroAct(a) {
@@ -2161,9 +2312,23 @@
           return '<article class="wxc wx-' + kind + '"><div class="wx-h"><b>' + esc(d.label) + '</b><span>' + (d.date ? fmtDate(d.date) : '') + '</span></div><div class="wx-pl">📍 ' + esc(pl) + '</div>' + body + '<div class="wx-links">' + wxLinks(pl) + '</div></article>';
         }).join('');
         var wa = wxAlerts(t), hasRainMust = t.pack.some(function (p) { return /rain|hujan/i.test(p.item) && isMust(p.note); });
-        var alertHtml = wa.list.length ? '<div class="wx-alert">' + wa.list.map(function (a) { return '<div>' + esc(a) + '</div>'; }).join('') +
-          (wa.rain && !hasRainMust ? '<button class="btn sm sign" type="button" data-rainmust="1" style="margin-top:8px">+ Mark raincoat as must</button>' : '') + '</div>' : '';
-        var weatherHtml = wrows ? '<section class="panel"><h2>⛅ Weather</h2>' + alertHtml + '<div class="wxrow">' + wrows + '</div><p class="muted small" style="margin:8px 0 0">Forecast by Open-Meteo, up to 16 days ahead. Swipe for more days. Set each day\'s town under Edit, Schedule, Weather location.</p></section>' : '';
+        var shiftHtml = wa.shifts.map(function (sh) {
+          return '<div class="wx-shift"><span>Move <b>' + esc(sh.act) + '</b> (' + esc(sh.label) + ') from ' + esc(sh.from) + ' to <b>' + esc(sh.to) + '</b> to beat the rain?</span>' +
+            '<div class="links"><button class="btn sm sign" type="button" data-shiftyes="' + esc(sh.dayId) + '|' + esc(sh.rowUid) + '|' + esc(sh.to) + '">Yes, move it</button>' +
+            '<button class="btn sm" type="button" data-shiftno="' + esc(sh.dayId) + '|' + esc(sh.rowUid) + '">Not now</button></div></div>';
+        }).join('');
+        var alertHtml = (wa.list.length || shiftHtml) ? '<div class="wx-alert">' + wa.list.map(function (a) { return '<div>' + esc(a) + '</div>'; }).join('') +
+          (wa.rain && !hasRainMust ? '<button class="btn sm sign" type="button" data-rainmust="1" style="margin-top:8px">+ Mark raincoat as must</button>' : '') + shiftHtml + '</div>' : '';
+        var wtable = '<table class="wxtable"><tbody>' + days.map(function (d) {
+          var pl = dayPlace(t, d); if (!pl) return '';
+          var w = wxDay(pl, d.date);
+          return '<tr><td>' + esc(d.label) + '</td><td class="muted small">' + (d.date ? fmtDate(d.date) : '') + '</td>' +
+            (w ? '<td>' + WX_ICON(w.code) + '</td><td class="num">' + w.hi + '°/' + w.lo + '°</td><td class="num">💧' + w.pop + '%</td>' : '<td colspan="3" class="muted small">—</td>') + '</tr>';
+        }).join('') + '</tbody></table>';
+        var wxToggle = '<button class="btn sm" type="button" data-wxview="1" style="margin-left:auto">' + (S.wxCompact ? '🗓 Cards' : '📋 All days') + '</button>';
+        var weatherHtml = wrows ? '<section class="panel"><h2 style="display:flex;align-items:center;gap:8px">⛅ Weather' + wxToggle + '</h2>' + alertHtml +
+          (S.wxCompact ? wtable : '<div class="wxrow">' + wrows + '</div>') +
+          '<p class="muted small" style="margin:8px 0 0">Forecast by Open-Meteo, up to 16 days ahead. Set each day\'s town under Edit, Schedule, Weather location.</p></section>' : '';
         var notesHtml = '';
         var noteRows = notes.map(function (n, i) {
           if (S.editKeys['note:' + i] || S.edit) return '<li style="display:block"><div class="erow">' + inp('note', i, 'text', n, 'Note') + '<div class="rowact"><button class="btn sm danger" type="button" data-rm="note" data-id="' + i + '">Delete</button><button class="btn sm sign" type="button" data-edclose="note:' + i + '">Done</button></div></div></li>';
@@ -2335,6 +2500,7 @@
               '<div class="idwho"><b>' + esc(m.name) + '</b><span class="idbike">' + esc(m.bike || 'No vehicle set') + '</span></div>' +
               '<div class="idplate">' + plate + '</div></div>' +
               '<div class="idmid">' + roleBadge + pill + '</div>' +
+              (lastSeenText(m.name) ? '<div class="idseen">' + esc(lastSeenText(m.name)) + '</div>' : '') +
               (m.range ? '<div class="meter ' + (isLim ? 'amber' : '') + '"><i style="width:' + m.range / max * 100 + '%"></i></div><div class="num"><b>' + m.range + ' km</b> <span class="muted small">full tank' + (m.tank ? ' · ' + m.tank + ' L' : '') + '</span></div>' : (m.tank ? '<div class="num small"><b>' + m.tank + ' L</b> <span class="muted">tank size</span></div>' : '<div class="muted small">Tank range not set</div>')) +
               (m.fuel ? '<div class="fuelnote">' + esc(m.fuel) + '</div>' : '') +
               setBtn + '<div class="idstripe"></div></article>';
@@ -2688,6 +2854,7 @@
       }
       function rerenderSoft() {
         chatWatch();
+        if (S.bbOpen) refreshBbMarkers();
         if (S.tab === 'chat' && $('chatLog')) { updateChat(); return; }
         var a = document.activeElement;
         if (a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox'))) { S.pendingRender = true; return; }
@@ -2769,7 +2936,7 @@
           S.openCarrierMenu = null;
           document.querySelectorAll('.c-menu.open').forEach(function (m) { m.classList.remove('open'); });
         }
-        var b = e.target.closest('[data-tab],[data-day],[data-filter],[data-pick],[data-open],[data-del],[data-delyes],[data-delno],[data-add],[data-pay],[data-paycustom],[data-addpay],[data-preset],[data-addexp],[data-rm],[data-resetedit],[data-new],[data-loadsample],[data-picklim],[data-iam],[data-switchme],[data-setfilter],[data-export],[data-copylink],[data-syncnow],[data-cmenu],[data-cclose],[data-recap],[data-recapclose],[data-recapdl],[data-recapshare],[data-radio],[data-radioclose],[data-radioauto],[data-zoom],[data-closezoom],[data-react],[data-replymsg],[data-replycancel],[data-pin],[data-unpin],[data-chatbell],[data-chatloc],[data-chatimg],[data-rainmust],[data-attview],[data-attall],[data-quickpack],[data-clearchat],[data-emojitoggle],[data-emoji],[data-editmsg],[data-editcancel],[data-quick],[data-modalname],[data-locstart],[data-locstop],[data-sos],[data-addfuel],[data-msg],[data-delmsg],[data-chatname],[data-edopen],[data-edclose],#btnEdit,#btnImport,#btnShareLink,#btnSyncNow');
+        var b = e.target.closest('[data-tab],[data-day],[data-filter],[data-pick],[data-open],[data-del],[data-delyes],[data-delno],[data-add],[data-pay],[data-paycustom],[data-addpay],[data-preset],[data-addexp],[data-rm],[data-resetedit],[data-new],[data-loadsample],[data-picklim],[data-iam],[data-switchme],[data-setfilter],[data-export],[data-copylink],[data-syncnow],[data-cmenu],[data-cclose],[data-recap],[data-recapclose],[data-recapdl],[data-recapshare],[data-shiftyes],[data-shiftno],[data-wxview],[data-fmplay],[data-fmdel],[data-fmstop],[data-fmadd],[data-radio],[data-radioclose],[data-radioauto],[data-openbb],[data-bbclose],[data-zoom],[data-closezoom],[data-react],[data-replymsg],[data-replycancel],[data-pin],[data-unpin],[data-chatbell],[data-chatloc],[data-chatimg],[data-rainmust],[data-attview],[data-attall],[data-quickpack],[data-clearchat],[data-emojitoggle],[data-emoji],[data-editmsg],[data-editcancel],[data-quick],[data-modalname],[data-locstart],[data-locstop],[data-sos],[data-addfuel],[data-msg],[data-delmsg],[data-chatname],[data-edopen],[data-edclose],#btnEdit,#btnImport,#btnShareLink,#btnSyncNow');
         if (!b) return;
         var d = b.dataset;
         if (d.cmenu != null) {
@@ -2820,9 +2987,19 @@
         if (d.recapclose) { var rc = $('recap'); rc.hidden = true; rc.innerHTML = ''; return; }
         if (d.recapdl) { downloadRecap(); return; }
         if (d.recapshare) { shareRecap(); return; }
-        if (d.radio) { openRadio(); return; }
+        if (d.fmplay) { if (S.radioOpen) { pttStop(); S.radioOpen = false; var rr2 = $('radio'); rr2.hidden = true; rr2.innerHTML = ''; } fmPlay(d.fmplay, d.fmname); return; }
+        if (d.fmdel) { fmRemove(+d.fmdel); return; }
+        if (d.fmstop) { fmStop(); return; }
+        if (d.fmadd) {
+          var ni = $('fmNameIn'), ui = $('fmUrlIn');
+          fmAdd((ni && ni.value || '').trim(), (ui && ui.value || '').trim());
+          return;
+        }
+        if (d.radio) { if (S.fmPlaying) fmStop(); openRadio(); return; }
         if (d.radioclose) { pttStop(); S.radioOpen = false; var rr = $('radio'); rr.hidden = true; rr.innerHTML = ''; return; }
         if (d.radioauto) { store.set('konvoi.radioauto', b.checked ? '1' : '0'); return; }
+        if (d.openbb) { openBirdsEye(); return; }
+        if (d.bbclose) { closeBirdsEye(); return; }
         if (d.emojitoggle) { var ep = $('emoPanel'); if (ep) ep.hidden = !ep.hidden; return; }
         if (d.emoji) {
           var et = $('chatIn');
@@ -2851,6 +3028,15 @@
           var qt = trip(), qw = qt && getActiveMember(qt.data);
           if (!qw) { toast('Pick your name first.'); return; }
           setState(packMemberKey(d.quickpack, qw), true); toast('Marked as packed.'); render(); return;
+        }
+        if (d.wxview) { S.wxCompact = !S.wxCompact; render(); return; }
+        if (d.shiftyes) {
+          var sp = d.shiftyes.split('|');
+          mutate(function (x) { var dd = x.days.filter(function (dy) { return dy.id === sp[0]; })[0], r = dd && byUid(dd.rows, sp[1]); if (r) r.t = sp[2]; });
+          setState(key('shiftsk', sp[0], sp[1]), true); toast('Schedule updated to ' + sp[2] + '.'); render(); return;
+        }
+        if (d.shiftno) {
+          var sn = d.shiftno.split('|'); setState(key('shiftsk', sn[0], sn[1]), true); render(); return;
         }
         if (d.rainmust) {
           mutate(function (x) {
@@ -3027,6 +3213,7 @@
         }
         if (el.dataset.done) {
           var p = el.dataset.done.split('_');
+          touchPresence();
           setState(key('d', p[0], p[1]), el.checked);
           if (el.checked && S.who) {
             var tt = trip(), dd0 = tt && tt.data.days.filter(function (x) { return x.id === p[0]; })[0], rr0 = dd0 && byUid(dd0.rows, p[1]);

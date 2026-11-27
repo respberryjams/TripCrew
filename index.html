@@ -500,12 +500,12 @@
     .addbar .btn.sign { min-width: 140px; }
 
     /* ---------- chat v2 + who modal ---------- */
-    .chat-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-    .chat-top .ct { font: 800 1.35rem var(--display); text-transform: uppercase; letter-spacing: .02em; }
+    .chat-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .chat-top .ct { font: 800 1.02rem var(--display); text-transform: uppercase; letter-spacing: .02em; }
     .avs { display: flex; flex: none; }
-    .avs .mav { margin-left: -9px; box-shadow: 0 0 0 2px var(--surface); }
+    .avs .mav { margin-left: -8px; box-shadow: 0 0 0 2px var(--surface); }
     .avs .mav:first-child { margin-left: 0; }
-    .mav { flex: none; width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; font: 800 .95rem var(--display); font-style: normal; }
+    .mav { flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; font: 800 .74rem var(--display); font-style: normal; }
     .mav.sp { background: none !important; }
     .mrow { display: flex; align-items: flex-end; gap: 6px; max-width: 88%; }
     .mrow.me { align-self: flex-end; justify-content: flex-end; }
@@ -626,7 +626,7 @@
     .wl:active { transform: scale(.95); }
 
     /* chat v3 */
-    .bellbtn { margin-left: auto; flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); font-size: 1.1rem; cursor: pointer; }
+    .bellbtn { margin-left: auto; flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); font-size: .9rem; cursor: pointer; }
     .pinbar { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 8px; padding: 7px 12px; border-left: 4px solid var(--sign); border-radius: 3px; background: var(--accent-soft); font-size: .88rem; }
     .pinbar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
     .typing { flex: none; min-height: 1.2em; padding: 3px 4px 0; font-size: .78rem; font-style: italic; color: var(--mute); }
@@ -1691,7 +1691,7 @@
         var bell = store.get('konvoi.notif') === '1' ? '🔔' : '🔕';
         return '<section class="panel chatp"><div class="chat-top"><div class="avs">' + names.slice(0, 5).map(function (n) { return '<i class="mav" style="background:' + avColor(n) + '">' + esc(n.charAt(0).toUpperCase()) + '</i>'; }).join('') + '</div>' +
           '<div style="min-width:0"><b class="ct">Convoy chat</b><div class="muted small">' + names.length + ' riders · you are <b>' + esc(S.who) + '</b> · <button class="linkbtn" type="button" data-switchme="1">not you?</button>' + (isAdmin() ? ' · <button class="linkbtn" type="button" data-clearchat="1">clear chat</button>' : '') + '</div></div>' +
-          '<button class="bellbtn" type="button" data-radio="1" title="Convoy radio" aria-label="Convoy radio">📻</button>' + '<button class="bellbtn" type="button" data-chatbell="1" title="Message alerts" aria-label="Message alerts">' + bell + '</button></div>' +
+          '<button class="bellbtn" type="button" data-radio="1" title="Voice messages" aria-label="Voice messages">🎙️</button>' + '<button class="bellbtn" type="button" data-chatbell="1" title="Message alerts" aria-label="Message alerts">' + bell + '</button></div>' +
           '<div id="chatPin">' + pinHtml() + '</div>' +
           '<div class="chat-log" id="chatLog">' + chatMsgsHtml() + '</div><div class="typing" id="chatTyping">' + esc(typingText()) + '</div>' +
           '<div class="quick"><button type="button" class="qchip act" data-chatloc="1">📍 Location</button><button type="button" class="qchip act" data-chatimg="1">🖼 Photo</button>' + quickList(t).map(function (q) { return '<button type="button" class="qchip" data-quick="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
@@ -2037,7 +2037,7 @@
         if (!S.who) { toast('Pick your name first.'); return; }
         S.radioOpen = true;
         var o = $('radio'); o.hidden = false;
-        o.innerHTML = '<div class="rcard"><div class="rhead"><b>📻 Convoy Radio</b><button class="linkbtn" type="button" data-radioclose="1" aria-label="Close">✕</button></div>' +
+        o.innerHTML = '<div class="rcard"><div class="rhead"><b>🎙️ Convoy Radio</b><button class="linkbtn" type="button" data-radioclose="1" aria-label="Close">✕</button></div>' +
           '<p class="muted small" style="margin:4px 0 0">Tekan dan tahan untuk bercakap. Lepaskan untuk hantar. Maksimum 15 saat.</p>' +
           '<div class="rstage"><button type="button" class="ptt" id="pttBtn" data-ptt="1" aria-label="Hold to talk">🎙<span>Tahan untuk cakap</span></button></div>' +
           '<div class="rstat" id="radioSt">Sedia</div>' +
@@ -2103,7 +2103,7 @@
       }
       function autoAud(m) {
         if (store.get('konvoi.radioauto') === '0' || !m.aud || !AUD_RE.test(m.aud)) return;
-        try { var a = new Audio(m.aud); a.play().catch(function () { toast('🎙 Ketik 📻 untuk dengar klip suara.'); }); } catch (e) {}
+        try { var a = new Audio(m.aud); a.play().catch(function () { toast('Tekan ikon 🎙️ untuk dengar klip suara.'); }); } catch (e) {}
       }
       function pttStart() {
         if (!S.who) { toast('Pick your name first.'); return; }

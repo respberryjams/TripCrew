@@ -548,8 +548,8 @@
     .hthen-t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     /* chat fills the screen: composer always visible above the nav */
-    body.chat-mode main { padding-bottom: 12px; }
-    .chatp { display: flex; flex-direction: column; min-height: 0; padding: 12px; height: calc(100dvh - 250px); }
+    body.chat-mode main { padding-top: 8px; padding-bottom: 12px; }
+    .chatp { display: flex; flex-direction: column; min-height: 0; padding: 8px 12px; height: calc(100dvh - 205px); }
     .chatp .chat-log { flex: 1 1 auto; height: auto; min-height: 0; }
     .chatp .chat-top, .chatp .quick, .chatp .emo, .chatp .editbar, .chatp .chat-form { flex: none; }
     .chatp .chat-form { margin-top: 8px; }
@@ -1727,9 +1727,10 @@
       }
       function fitChat() {
         var pn = document.querySelector('.chatp'); if (!pn) return;
-        var bar = document.querySelector('.bar'), nav = $('bnav');
+        var bar = document.querySelector('.bar'), nav = $('bnav'), fb = $('fmbar');
         var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-        var h = vh - bar.getBoundingClientRect().bottom - (nav ? nav.offsetHeight : 64) - 28;
+        var fbh = (fb && !fb.hidden) ? fb.offsetHeight : 0;
+        var h = vh - bar.getBoundingClientRect().bottom - (nav ? nav.offsetHeight : 64) - fbh - 10;
         pn.style.height = Math.max(300, h) + 'px';
       }
       function cancelEdit() {
@@ -1974,8 +1975,9 @@
       }
       function renderFmBar() {
         var b = $('fmbar'); if (!b) return;
-        if (!S.fmUrl) { b.hidden = true; b.innerHTML = ''; return; }
-        b.hidden = false; b.innerHTML = fmBarHtml();
+        var wasHidden = b.hidden;
+        if (!S.fmUrl) { b.hidden = true; b.innerHTML = ''; } else { b.hidden = false; b.innerHTML = fmBarHtml(); }
+        if (wasHidden !== b.hidden && S.tab === 'chat') fitChat();
       }
       function fmAudioEl() {
         var a = $('fmAudio');

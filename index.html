@@ -1572,13 +1572,20 @@
         var m = String(act || '').replace(/\s*\([^)]*\)/g, ' ').match(/\s(?:di|at)\s(.+)$/i);
         return m ? m[1].trim() : '';
       }
-      function locBtns(loc, act) {
-        loc = (loc || '').trim() || guessPlace(act); if (!loc) return '';
-        var url = /^https?:\/\//i.test(loc), q = encodeURIComponent(loc);
-        var map = url ? loc : 'https://www.google.com/maps/search/?api=1&query=' + q;
-        var waze = /waze\.com/i.test(loc) ? loc : (url ? '' : 'https://waze.com/ul?q=' + q + '&navigate=yes');
-        if (/waze\.com/i.test(loc)) map = '';
-        return '<div class="links shortcuts">' + (map ? '<a class="btn sm" href="' + esc(map) + '" target="_blank" rel="noopener">📍 Maps</a>' : '') + (waze ? '<a class="btn sm" href="' + esc(waze) + '" target="_blank" rel="noopener">Waze</a>' : '') + (!url ? '<a class="btn sm" href="https://www.accuweather.com/en/search-locations?query=' + q + '" target="_blank" rel="noopener" aria-label="AccuWeather" title="AccuWeather">⛅</a>' : '') + '</div>';
+      function locBtns(loc, act, gmapOverride, wazeOverride) {
+        loc = (loc || '').trim() || guessPlace(act);
+        if (!loc && !gmapOverride && !wazeOverride) return '';
+        var url = /^https?:\/\//i.test(loc), q = loc ? encodeURIComponent(loc) : '';
+        var map = gmapOverride || (url && !/waze\.com/i.test(loc) ? loc : (loc ? 'https://www.google.com/maps/search/?api=1&query=' + q : ''));
+        var waze = wazeOverride || (/waze\.com/i.test(loc) ? loc : ((url || !loc) ? '' : 'https://waze.com/ul?q=' + q + '&navigate=yes'));
+        if (!map && !waze) return '';
+        var wx = (!gmapOverride && !wazeOverride && !url && loc) ? '<a class="btn sm" href="https://www.accuweather.com/en/search-locations?query=' + q + '" target="_blank" rel="noopener" aria-label="AccuWeather" title="AccuWeather">⛅</a>' : '';
+        return '<div class="links shortcuts">' + (map ? '<a class="btn sm" href="' + esc(map) + '" target="_blank" rel="noopener">📍 Maps</a>' : '') + (waze ? '<a class="btn sm" href="' + esc(waze) + '" target="_blank" rel="noopener">Waze</a>' : '') + wx + '</div>';
+      }
+      function rowLocFields(r, did) {
+        return '<div class="full">' + fld('Location (place name, untuk cuaca)', inp('row', r.uid, 'loc', r.loc || '', 'cth: R&R Tapah', did)) + '</div>' +
+          fld('Google Maps link', inp('row', r.uid, 'gmap', r.gmap || '', 'https://maps.app.goo.gl/...', did)) +
+          fld('Waze link', inp('row', r.uid, 'waze', r.waze || '', 'https://waze.com/ul/...', did));
       }
       function fld(label, html) { return '<label class="field"><span>' + label + '</span>' + html + '</label>'; }
 
@@ -2177,7 +2184,7 @@
         return '<li class="tl-edit"><div class="erow">' +
           fld('Time', '<input type="time" class="ed" data-ed="row" data-id="' + r.uid + '"' + did + ' data-f="t" value="' + esc(r.t) + '">') +
           fld('Activity', inp('row', r.uid, 'act', r.act, 'Activity', did)) +
-          '<div class="full">' + fld('Location (place name or Maps/Waze link)', inp('row', r.uid, 'loc', r.loc || '', 'e.g. R&R Tapah or https://maps.app.goo.gl/...', did)) + '</div>' +
+          rowLocFields(r, did) +
           '<div class="full">' + fld('Backup activity', inp('row', r.uid, 'alt', r.alt, 'Backup', did)) + '</div>' +
           '<div class="full">' + fld('Comment / Distance (e.g. ~50 km)', '<textarea class="ed" data-ed="row" data-id="' + r.uid + '"' + did + ' data-f="note">' + esc(r.note) + '</textarea>') + '</div>' +
           '<div class="rowact"><button class="btn sm danger" type="button" data-rm="row" data-id="' + r.uid + '"' + did + '>Delete</button><button class="btn sm sign" type="button" data-edclose="row:' + r.uid + '">Done</button></div></div></li>';
@@ -2534,7 +2541,7 @@
           var erows = d.rows.map(function (r) {
             return '<li class="erow">' + fld('Time', '<input type="time" class="ed" data-ed="row" data-id="' + r.uid + '"' + did + ' data-f="t" value="' + esc(r.t) + '">') +
               fld('Activity', inp('row', r.uid, 'act', r.act, 'Activity', did)) +
-              '<div class="full">' + fld('Location (place name or Maps/Waze link)', inp('row', r.uid, 'loc', r.loc || '', 'e.g. R&R Tapah or https://maps.app.goo.gl/...', did)) + '</div>' +
+              rowLocFields(r, did) +
               '<div class="full">' + fld('Backup activity', inp('row', r.uid, 'alt', r.alt, 'Backup', did)) + '</div>' +
               '<div class="full">' + fld('Comment / Distance (e.g. ~50 km)', '<textarea class="ed" data-ed="row" data-id="' + r.uid + '"' + did + ' data-f="note">' + esc(r.note) + '</textarea>') + '</div>' +
               '<div class="rowact"><button class="btn sm danger" data-rm="row" data-id="' + r.uid + '"' + did + '>Delete activity</button></div></li>';
@@ -2551,7 +2558,7 @@
           return '<li class="' + (ck ? 'done ' : '') + (i === cur ? 'now ' : '') + (isFuelStop(r) ? 'fuel' : '') + '"><div class="time num">' + esc(r.t || '—') + '</div>' +
             '<input class="tick" type="checkbox" data-done="' + d.id + '_' + r.uid + '" aria-label="Mark done" ' + (ck ? 'checked' : '') + '>' +
             '<div><div class="act">' + (i === cur ? '<span class="pill sign">Now</span> ' : '') + esc(r.act) + ' <button class="pen" type="button" data-edopen="row:' + r.uid + '" aria-label="Edit activity">✎</button></div>' +
-            (r.alt ? '<div class="alt">Backup: ' + esc(r.alt) + '</div>' : '') + (r.note ? '<div class="note">' + linkify(r.note) + '</div>' : '') + locBtns(r.loc, r.act) + '</div></li>';
+            (r.alt ? '<div class="alt">Backup: ' + esc(r.alt) + '</div>' : '') + (r.note ? '<div class="note">' + linkify(r.note) + '</div>' : '') + locBtns(r.loc, r.act, r.gmap, r.waze) + '</div></li>';
         }).join('');
         return '<section class="panel">' + '<div class="dayhead"><div><h2>' + esc(d.title || d.label) + ' <button class="pen" type="button" data-edopen="day:' + d.id + '" aria-label="Edit day">✎</button></h2><div class="muted small">' + esc(d.stay) + '</div>' + fuelLine(t, d) + '</div><div class="links">' + links + '</div></div>' +
           chips + (S.editKeys['day:' + d.id] ? dayHeadEditor(t, d) : '') + '<div style="margin:14px 0 4px" class="small muted">' + done + ' / ' + d.rows.length + ' activities done</div><div class="meter"><i style="width:' + (d.rows.length ? done / d.rows.length * 100 : 0) + '%"></i></div>' +

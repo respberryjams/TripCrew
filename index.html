@@ -21,7 +21,7 @@
       color-scheme: light;
       --bg:#e9e2d3; --surface:#f7f2e6; --ink:#1c1611; --mute:#6b5f50; --line:#d4c9b4; --line-strong:#b5a78d;
       --bar:#0e0b09; --bar-2:#1d1611; --on-bar:#f3ead9; --sign:#ff6a13; --accent:#b8420a; --accent-soft:#f6dfcb;
-      --amber:#7a4b00; --amber-soft:#f7e4b8; --red:#b3261e; --red-soft:#f6d6d0; --ok:#2c6b3a; --ok-soft:#d8ebd6; --track:#d9ceb8;
+      --amber:#7a4b00; --amber-soft:#f7e4b8; --red:#b3261e; --red-soft:#f6d6d0; --ok:#2c6b3a; --ok-soft:#d8ebd6; --blue:#1c4e86; --blue-soft:#dcebfb; --track:#d9ceb8;
       --tick-ink:#1a0f06; --grain:rgba(0,0,0,.07);
       --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
       --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -30,14 +30,14 @@
       :root:not([data-theme="light"]) {
         --bg:#17120e; --surface:#231b15; --ink:#f3ead9; --mute:#a89a86; --line:#3a2f26; --line-strong:#5a4a3b;
         --bar:#0e0b09; --bar-2:#1d1611; --on-bar:#f3ead9; --sign:#ff6a13; --accent:#ff7a29; --accent-soft:#3a2314;
-        --amber:#ffb02e; --amber-soft:#3a2b0e; --red:#ff7468; --red-soft:#3d1a17; --ok:#7fd18b; --ok-soft:#1d3322; --track:#3a2f26;
+        --amber:#ffb02e; --amber-soft:#3a2b0e; --red:#ff7468; --red-soft:#3d1a17; --ok:#7fd18b; --ok-soft:#1d3322; --blue:#8fc2ff; --blue-soft:#132a40; --track:#3a2f26;
         --tick-ink:#1a0f06; --grain:rgba(255,255,255,.04); color-scheme: dark;
       }
     }
     :root[data-theme="dark"] {
       --bg:#17120e; --surface:#231b15; --ink:#f3ead9; --mute:#a89a86; --line:#3a2f26; --line-strong:#5a4a3b;
         --bar:#0e0b09; --bar-2:#1d1611; --on-bar:#f3ead9; --sign:#ff6a13; --accent:#ff7a29; --accent-soft:#3a2314;
-        --amber:#ffb02e; --amber-soft:#3a2b0e; --red:#ff7468; --red-soft:#3d1a17; --ok:#7fd18b; --ok-soft:#1d3322; --track:#3a2f26;
+        --amber:#ffb02e; --amber-soft:#3a2b0e; --red:#ff7468; --red-soft:#3d1a17; --ok:#7fd18b; --ok-soft:#1d3322; --blue:#8fc2ff; --blue-soft:#132a40; --track:#3a2f26;
         --tick-ink:#1a0f06; --grain:rgba(255,255,255,.04); color-scheme: dark;
     }
 
@@ -76,6 +76,10 @@
     .btn.sign { background: var(--sign); color: #1b1500; border-color: var(--sign); }
     .btn.sm { padding: 6px 12px; font-size: .85rem; }
     .btn.danger { color: var(--red); }
+    .ridehero { display: flex; gap: 10px; }
+    .ridehero .btn { flex: 1; min-height: 64px; border-radius: 16px; font: 800 .92rem var(--display); letter-spacing: .02em; text-align: center; line-height: 1.15; gap: 8px; }
+    .ridehero .btn span { display: inline; }
+    .ridehero .sosbtn { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 10px 20px -12px rgba(179, 38, 30, .55); }
     .bar .btn:not(.sign) { background: rgba(255,255,255,.12); color: var(--on-bar); border-color: rgba(255,255,255,.35); padding-inline: 12px; }
     .btn[aria-pressed="true"], .bar .btn[aria-pressed="true"] { background: var(--sign); color: #1b1500; border-color: var(--sign); }
     .tabs { display: none; }
@@ -205,7 +209,7 @@
     .banner { background: var(--amber-soft); color: var(--amber); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
     .elist { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
     .erow { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 10px; grid-template-columns: 130px minmax(0, 1fr); align-items: end; background: var(--bg); }
-    .erow .full, .erow .rowact { grid-column: 1 / -1; }
+    .erow .full, .erow .rowact, .fgrid .full { grid-column: 1 / -1; }
     .rowact { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
     @media (max-width: 560px) { .erow { grid-template-columns: 1fr; } }
     .field { display: grid; gap: 4px; min-width: 0; }
@@ -449,6 +453,7 @@
     .ib[aria-pressed="true"] { background: linear-gradient(180deg, #ff8a3d, #ff6a13); border-color: #c24a00; color: #1a0f06; }
     .ib[aria-pressed="true"] .ib-t { display: inline; }
     @media (min-width: 620px) { .ib .ib-t { display: inline; } }
+    #btnEdit .ib-t { display: none !important; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .ib.spin svg { animation: spin 1s linear infinite; }
     .menu-wrap { position: relative; }
@@ -484,7 +489,9 @@
     .msg.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
     .mdel { display: block; margin: 4px 0 2px auto; padding: 3px 10px; border-radius: 99px; border: 1px solid #1a0f06; background: rgba(255,255,255,.35); color: #1a0f06; font: 700 .75rem var(--body); cursor: pointer; }
     .dsep { align-self: center; margin: 8px 0 4px; font-size: .75rem; color: var(--mute); background: var(--surface); border: 1px solid var(--line); padding: 2px 10px; border-radius: 99px; }
-    .chat-form { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; }
+    .chat-form { display: flex; gap: 4px; align-items: flex-end; margin-top: 10px; }
+    .composer-icon { flex: none; width: 38px; height: 46px; border: 0; background: none; color: var(--mute); font-size: 1.3rem; display: grid; place-items: center; cursor: pointer; padding: 0; }
+    .composer-icon:active { transform: scale(.9); color: var(--sign); }
     .chat-form textarea { flex: 1; min-width: 0; resize: none; height: 46px; max-height: 120px; padding: 12px 16px; border-radius: 23px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.25; }
     .chat-send { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; background: linear-gradient(180deg, #ff8a3d, #ff6a13); color: #1a0f06; display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
     .chat-send:active { transform: scale(.94); }
@@ -521,6 +528,11 @@
     .quick::-webkit-scrollbar { display: none; }
     .qchip { flex: none; padding: 7px 13px; border-radius: 99px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: 600 .85rem var(--body); cursor: pointer; white-space: nowrap; }
     .qchip:active { background: var(--accent-soft); transform: scale(.96); }
+    .qchip.tag-fuel { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+    .qchip.tag-rain { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+    .qchip.tag-alert { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+    .qchip.tag-ok { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+    .mnrole { font-weight: 600; opacity: .7; font-size: .76rem; }
     .who-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(8,5,3,.72); backdrop-filter: blur(3px); }
     .who-card { width: min(100%, 420px); background: var(--surface); border: 1px solid var(--line-strong); border-top: 4px solid var(--sign); border-radius: 6px; padding: 22px 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
     .who-card h2 { font-size: 1.8rem; }
@@ -633,7 +645,12 @@
     .dsep.sys { font-size: .72rem; opacity: .85; max-width: 92%; text-align: center; }
     .mq { margin-bottom: 4px; padding: 4px 8px; border-left: 3px solid rgba(0,0,0,.35); border-radius: 3px; background: rgba(0,0,0,.08); font-size: .8rem; display: grid; }
     .mq span { opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .mimg { display: block; max-width: 100%; width: 220px; max-height: 260px; object-fit: cover; border-radius: 8px; margin: 2px 0 4px; cursor: zoom-in; }
+    .mimg { display: block; max-width: 100%; width: 220px; max-height: 260px; object-fit: cover; border-radius: 10px; margin: 2px 0 4px; cursor: zoom-in; }
+    .msg.me .mimg { border: 3px solid var(--sign); }
+    .msg.them .mimg { border: 1px solid var(--line-strong); }
+    .msg.imgonly { padding: 4px 4px 2px; background: transparent; box-shadow: none; border: none; }
+    .msg.imgonly .mimg { margin-bottom: 2px; }
+    .msg.imgonly .mm { padding: 0 6px 2px; }
     .mloc { display: inline-block; margin: 2px 0; padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.12); font-weight: 700; text-decoration: none; }
     .mention { font-weight: 800; color: #1d6fd1; }
     .msg.me .mention { color: #1a0f06; text-decoration: underline; }
@@ -690,9 +707,9 @@
     .reccard { width: min(100%, 460px); }
     .recapcv { width: 100%; display: block; border-radius: 10px; background: var(--bar); }
 
-    .fmgroup { margin-top: 16px; }
+    .fmgroup { margin-top: 18px; }
     .fmgroup:first-of-type { margin-top: 6px; }
-    .fmgrouplabel { font: 700 .78rem var(--body); color: var(--mute); letter-spacing: .2px; margin-bottom: 6px; }
+    .fmgrouplabel { display: inline-flex; align-items: center; font: 800 .72rem var(--body); color: var(--accent); letter-spacing: .4px; text-transform: uppercase; margin-bottom: 8px; padding: 3px 10px; border-radius: 99px; background: var(--accent-soft); }
     .fmrow { display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
     .fmrow::-webkit-scrollbar { display: none; }
     .fmtile { flex: none; width: 88px; display: grid; gap: 6px; justify-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -706,7 +723,39 @@
     .fmeq i:nth-child(3), .fmeqtile i:nth-child(3) { animation-delay: .3s; }
     @keyframes fmeqbar { 0%, 100% { height: 4px; } 50% { height: 13px; } }
     @media (prefers-reduced-motion: reduce) { .fmeq i, .fmeqtile i { animation: none; height: 9px; } }
-    .fmadd { margin-top: 6px; padding-top: 12px; border-top: 1px dashed var(--line); }
+    .fmadd { margin-top: 18px; padding: 14px; border: 1px dashed var(--line-strong); border-radius: 14px; background: var(--bg); }
+    #fmSearchIn { border-radius: 99px; padding: 10px 16px; background: var(--bg); }
+
+    /* ---------- internet radio v2: dark "now playing" card + station grid ---------- */
+    .fmnowcard { background: linear-gradient(160deg, var(--bar-2), var(--bar)); color: var(--on-bar); border: 1px solid rgba(243,234,217,.18); border-radius: 14px; padding: 14px 14px 12px; margin-bottom: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 14px 24px -20px rgba(0,0,0,.7); transition: box-shadow .2s; }
+    .fmnowcard.live { box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 0 0 2px var(--sign), 0 14px 24px -16px rgba(0,0,0,.7); }
+    .fmnow2 { display: flex; align-items: center; gap: 12px; }
+    .fmnow2 .fmbarart { width: 52px; height: 52px; border-radius: 12px; font-size: 1.4rem; }
+    .fmnow2 .fmbarart.off { background: rgba(243,234,217,.1); color: rgba(243,234,217,.5); }
+    .fmnow2 .fmbartxt { min-width: 0; display: grid; gap: 2px; }
+    .fmnow2 .fmbartxt b { font: 800 1.02rem var(--display); letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--on-bar); }
+    .fmnowstat { font-size: .78rem; color: rgba(243,234,217,.65); display: flex; align-items: center; gap: 5px; }
+    .fmlivedot { width: 7px; height: 7px; border-radius: 50%; background: #2fbf71; box-shadow: 0 0 0 3px rgba(47,191,113,.25); display: inline-block; animation: pulse 1.4s infinite; }
+    .fmnow2 .fmplaybtn { background: rgba(243,234,217,.12); border-color: rgba(243,234,217,.3); color: var(--on-bar); }
+    .fmnow2 .fmplaybtn.act { background: var(--sign); border-color: var(--sign); color: #1a0f06; }
+    .fmvolrow { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(243,234,217,.18); }
+    .fmvolrow .fmstopbtn { color: rgba(243,234,217,.85); font-weight: 700; white-space: nowrap; }
+    .fmvolrow .fmstopbtn:disabled { opacity: .4; cursor: default; }
+    .fmvolrow input[type="range"] { flex: 1; accent-color: var(--sign); }
+    .fmvolrow input[type="range"]:disabled { opacity: .4; }
+    .fmgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .fmrow2 { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); min-width: 0; box-shadow: 0 1px 2px rgba(70,20,40,.05), 0 6px 14px -10px rgba(70,20,40,.12); transition: transform .12s, box-shadow .12s, border-color .12s; }
+    .fmrow2:active { transform: scale(.97); }
+    .fmrow2.act { border-color: var(--sign); background: var(--accent-soft); box-shadow: 0 4px 16px -8px rgba(255, 106, 19, .45); }
+    .fmicon { flex: none; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 1rem; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 2px 6px rgba(0,0,0,.2); }
+    .fmrowtxt { flex: 1; min-width: 0; display: grid; }
+    .fmrowtxt b { font: 700 .84rem var(--body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fmrowsub { font-size: .7rem; color: var(--mute); }
+    .fmrow2 .fmplaybtn { width: 30px; height: 30px; font-size: .75rem; flex: none; background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+    .fmrow2 .fmplaybtn.act { background: var(--sign); border-color: var(--sign); color: #fff; box-shadow: 0 3px 10px -3px rgba(255,106,19,.6); }
+    .fmdelbtn { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: var(--mute); }
+    .fmdelbtn:hover, .fmdelbtn:active { background: var(--red-soft); color: var(--red); }
+    @media (max-width: 420px) { .fmgrid { grid-template-columns: 1fr; } }
 
     .fmbar { position: fixed; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom, 0px)); z-index: 12; padding: 8px 14px; background: var(--surface); border-top: 1px solid var(--line-strong); box-shadow: 0 -6px 18px rgba(0,0,0,.25); }
     .fmbar[hidden] { display: none; }
@@ -731,6 +780,12 @@
     .bbmap .leaflet-popup-tip { background: var(--surface); }
     .bbpin { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.5); font-size: 15px; }
     .bbpin.stale { opacity: .55; filter: grayscale(.4); }
+    #rideMapHost { margin-top: 10px; }
+    #rideMapHost .ridemapwrap { position: relative; }
+    #rideMapHost .bbmap { height: 42vh; min-height: 230px; margin-top: 0; }
+    .maptools { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 8px; z-index: 450; }
+    .maptools .btn { background: var(--surface); border-color: var(--line-strong); box-shadow: 0 4px 10px rgba(0,0,0,.2); font-weight: 700; font-size: .82rem; padding: 7px 12px; }
+    .maptools .btn.on { background: var(--sign); border-color: var(--sign); color: #fff; }
   </style>
 </head>
 <body>
@@ -778,7 +833,16 @@
   <div class="lightbox" id="lightbox" hidden data-closezoom="1"><img id="lbImg" alt=""></div>
   <div class="radio" id="radio" hidden></div>
   <div class="radio" id="recap" hidden></div>
-  <div class="radio" id="bbmap" hidden></div>
+  <div id="rideMapHost" hidden>
+    <div class="ridemapwrap">
+      <div class="bbmap" id="rideCanvas"></div>
+      <div class="maptools">
+        <button type="button" class="btn sm" data-fitall="1">↗ Fit All</button>
+        <button type="button" class="btn sm" id="liveTrackBtn" data-livetrack="1">📡 Live Track: OFF</button>
+      </div>
+    </div>
+    <p class="muted small" id="rideMapStatus" style="margin:8px 0 0"></p>
+  </div>
   <div class="fmbar" id="fmbar" hidden></div>
   <div class="who-modal" id="whoModal" hidden role="dialog" aria-modal="true" aria-labelledby="whoTitle"><div class="who-card" id="whoCard"></div></div>
 
@@ -1634,6 +1698,7 @@
       }
       function chatMsgsHtml() {
         var list = chatList().slice(-200), me = String(S.who || '').toLowerCase(), meKey = S.who ? fbKey(S.who) : '';
+        var trc = trip(), roleMap = memberRoleMap(trc && trc.data);
         if (!list.length) return '<div class="chat-empty"><div class="big">🏍️</div><b>No messages yet</b><span class="muted small">Start the convoy chat!</span></div>';
         var out = '', prevDay = '', prevN = '', lastMine = '';
         list.forEach(function (m) { if (!m.s && m.n.toLowerCase() === me) lastMine = m.id; });
@@ -1669,24 +1734,23 @@
               (isAdmin() ? '<button class="mdel" type="button" data-pin="' + esc(m.id) + '">Pin</button>' : '') +
               (mine || isAdmin() ? '<button class="mdel" type="button" data-delmsg="' + esc(m.id) + '">Delete</button>' : '') + '</div>';
           }
+          var imgOnly = !!(img && !ct.html && !audH && !quote && !loc);
           out += '<div class="mrow ' + (mine ? 'me' : 'them') + (first ? '' : ' cont') + '">' + av +
-            '<div class="msg ' + (mine ? 'me' : 'them') + (big ? ' big' : '') + (sel ? ' sel' : '') + (ct.me ? ' mentioned' : '') + '" data-msg="' + esc(m.id) + '">' +
-            (!mine && first ? '<div class="mn" style="color:' + avColor(m.n) + '">' + esc(m.n) + '</div>' : '') + quote + img + audH +
+            '<div class="msg ' + (mine ? 'me' : 'them') + (big ? ' big' : '') + (sel ? ' sel' : '') + (ct.me ? ' mentioned' : '') + (imgOnly ? ' imgonly' : '') + '" data-msg="' + esc(m.id) + '">' +
+            (!mine && first ? '<div class="mn" style="color:' + avColor(m.n) + '">' + esc(m.n) + (roleMap[m.n.toLowerCase()] ? ' <span class="mnrole">(' + esc(roleMap[m.n.toLowerCase()]) + ')</span>' : '') + '</div>' : '') + quote + img + audH +
             (ct.html ? '<div class="mt">' + ct.html + '</div>' : '') + loc +
             '<div class="mm">' + (m.e ? 'edited · ' : '') + esc(tm) + ticks + '</div>' + (rx ? '<div class="rxs">' + rx + '</div>' : '') + acts + '</div></div>';
           prevN = m.n;
         });
         return out;
       }
-      function quickList(t) {
-        var q = ['On my way 🏍️'], li = liveInfo(t);
-        if (li && li.mode === 'live') {
-          var cur = li.day.rows[li.cur];
-          if (cur && isFuelStop(cur)) q.push('Dah isi ⛽');
-          q.push('Aku di belakang', 'Dah sampai ✅');
-        } else q.push('Fuel stop ⛽', 'Rest stop ☕');
-        q.push('Wait for me!', '👍', '🙏');
-        return q;
+      function memberRoleMap(t) {
+        var map = {};
+        ((t && t.members) || []).forEach(function (m) {
+          var nm = String(m.name || '').trim();
+          if (nm && m.role) map[nm.toLowerCase()] = m.role;
+        });
+        return map;
       }
       function viewChat(t) {
         var names = memberNames(t);
@@ -1701,11 +1765,14 @@
           '<button class="bellbtn" type="button" data-radio="1" title="Voice messages" aria-label="Voice messages">🎙️</button>' + '<button class="bellbtn" type="button" data-chatbell="1" title="Message alerts" aria-label="Message alerts">' + bell + '</button></div>' +
           '<div id="chatPin">' + pinHtml() + '</div>' +
           '<div class="chat-log" id="chatLog">' + chatMsgsHtml() + '</div><div class="typing" id="chatTyping">' + esc(typingText()) + '</div>' +
-          '<div class="quick"><button type="button" class="qchip act" data-chatloc="1">📍 Location</button><button type="button" class="qchip act" data-chatimg="1">🖼 Photo</button>' + quickList(t).map(function (q) { return '<button type="button" class="qchip" data-quick="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
           '<div class="emo" id="emoPanel" hidden>' + names.map(function (n) { return '<button type="button" class="mchip" data-emoji="@' + esc(n) + ' ">@' + esc(n) + '</button>'; }).join('') + EMOJIS.map(function (x) { return '<button type="button" data-emoji="' + x + '">' + x + '</button>'; }).join('') + '</div>' +
           '<div class="editbar" id="chatEditBar"' + (S.chatEdit ? '' : ' hidden') + '><span>✎ Editing message</span><button type="button" class="linkbtn" data-editcancel="1">Cancel</button></div>' +
           '<div class="editbar" id="chatReplyBar" hidden></div>' +
-          '<form class="chat-form" id="chatForm" autocomplete="off"><button class="emo-btn" type="button" data-emojitoggle="1" aria-label="Emoji and mentions">😊</button><textarea id="chatIn" rows="1" maxlength="1000" placeholder="Type a message" aria-label="Message"></textarea>' +
+          '<form class="chat-form" id="chatForm" autocomplete="off">' +
+          '<button class="composer-icon" type="button" data-chatimg="1" aria-label="Send photo">🖼️</button>' +
+          '<button class="composer-icon" type="button" data-chatloc="1" aria-label="Share location">📍</button>' +
+          '<button class="composer-icon" type="button" data-emojitoggle="1" aria-label="Emoji and mentions">😊</button>' +
+          '<textarea id="chatIn" rows="1" maxlength="1000" placeholder="Message convoy…" aria-label="Message"></textarea>' +
           '<button class="chat-send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L21 4l-7.500 17-2.500-7z"/><path d="M11 14l4-4"/></svg></button></form>' +
           '<input type="file" id="chatImgIn" accept="image/*" hidden></section>';
       }
@@ -1936,12 +2003,14 @@
       function fmAllStations() { return FM_BUILTIN.concat(fmCustomList()); }
       function fmTileStyle(name) { return 'background:' + avColor(name) + ';background-image:linear-gradient(145deg, rgba(255,255,255,.18), rgba(0,0,0,.28))'; }
       function fmEq(cls) { return '<span class="' + cls + '"><i></i><i></i><i></i></span>'; }
-      function fmTile(s, i, isCustom) {
+      function fmStationRow(s, i, isCustom) {
         var cur = S.fmUrl || '', playing = s.u === cur && S.fmPlaying;
-        return '<button type="button" class="fmtile' + (playing ? ' act' : '') + '" data-fmplay="' + esc(s.u) + '" data-fmname="' + esc(s.n) + '" aria-label="' + (playing ? 'Pause' : 'Play') + ' ' + esc(s.n) + '">' +
-          '<span class="fmtileart" style="' + fmTileStyle(s.n) + '">' + (playing ? fmEq('fmeqtile') : '📻') +
-          (isCustom ? '<span class="fmtiledel" data-fmdel="' + i + '" aria-label="Delete">✕</span>' : '') + '</span>' +
-          '<span class="fmtilename">' + esc(s.n) + '</span></button>';
+        return '<div class="fmrow2' + (playing ? ' act' : '') + '">' +
+          '<span class="fmicon" style="' + fmTileStyle(s.n) + '">' + (playing ? fmEq('fmeqtile') : '📻') + '</span>' +
+          '<div class="fmrowtxt"><b>' + esc(s.n) + '</b>' + (isCustom ? '<span class="fmrowsub">Stesen sendiri</span>' : '') + '</div>' +
+          '<button type="button" class="fmplaybtn' + (playing ? ' act' : '') + '" data-fmplay="' + esc(s.u) + '" data-fmname="' + esc(s.n) + '" aria-label="' + (playing ? 'Pause' : 'Play') + ' ' + esc(s.n) + '">' + (playing ? '⏸' : '▶') + '</button>' +
+          (isCustom ? '<button type="button" class="linkbtn fmdelbtn" data-fmdel="' + i + '" aria-label="Delete">✕</button>' : '') +
+          '</div>';
       }
       function fmGroupsHtml() {
         var q = (S.fmSearch || '').trim().toLowerCase();
@@ -1950,29 +2019,40 @@
           custom.forEach(function (s, i) { customIdx[s.u] = i; });
           var hits = fmAllStations().filter(function (s) { return s.n.toLowerCase().indexOf(q) >= 0; });
           if (!hits.length) return '<p class="empty">Takde stesen jumpa untuk "' + esc(S.fmSearch) + '".</p>';
-          var tiles = hits.map(function (s) { var ci = customIdx.hasOwnProperty(s.u) ? customIdx[s.u] : -1; return fmTile(s, ci, ci >= 0); }).join('');
-          return '<div class="fmgroup"><div class="fmgrouplabel">Hasil carian</div><div class="fmrow">' + tiles + '</div></div>';
+          var rows = hits.map(function (s) { var ci = customIdx.hasOwnProperty(s.u) ? customIdx[s.u] : -1; return fmStationRow(s, ci, ci >= 0); }).join('');
+          return '<div class="fmgroup"><div class="fmgrouplabel">Hasil carian</div><div class="fmgrid">' + rows + '</div></div>';
         }
         var nets = [], seen = {};
         FM_BUILTIN.forEach(function (s) { if (!seen[s.net]) { seen[s.net] = 1; nets.push(s.net); } });
         var groups = nets.map(function (net) {
-          var tiles = FM_BUILTIN.filter(function (s) { return s.net === net; }).map(function (s) { return fmTile(s, 0, false); }).join('');
-          return '<div class="fmgroup"><div class="fmgrouplabel">' + esc(net) + '</div><div class="fmrow">' + tiles + '</div></div>';
+          var rows = FM_BUILTIN.filter(function (s) { return s.net === net; }).map(function (s) { return fmStationRow(s, 0, false); }).join('');
+          return '<div class="fmgroup"><div class="fmgrouplabel">' + esc(net) + '</div><div class="fmgrid">' + rows + '</div></div>';
         }).join('');
         var custom2 = fmCustomList();
-        var customHtml = custom2.length ? '<div class="fmgroup"><div class="fmgrouplabel">Stesen anda tambah</div><div class="fmrow">' +
-          custom2.map(function (s, i) { return fmTile(s, i, true); }).join('') + '</div></div>' : '';
+        var customHtml = custom2.length ? '<div class="fmgroup"><div class="fmgrouplabel">Stesen anda tambah</div><div class="fmgrid">' +
+          custom2.map(function (s, i) { return fmStationRow(s, i, true); }).join('') + '</div></div>' : '';
         return groups + customHtml;
       }
       function updateFmGroups() { var g = $('fmGroups'); if (g) g.innerHTML = fmGroupsHtml(); }
+      function fmNowHtml() {
+        var vol = S.fmVol == null ? 100 : S.fmVol;
+        var has = !!S.fmUrl;
+        return '<div class="fmnowcard' + (has && S.fmPlaying ? ' live' : '') + '">' +
+          '<div class="fmnow2"><span class="fmbarart' + (has ? '' : ' off') + '" style="' + (has ? fmTileStyle(S.fmName || '') : '') + '">' + (has && S.fmPlaying ? fmEq('fmeq') : '📻') + '</span>' +
+          '<div class="grow fmbartxt"><b>' + (has ? esc(S.fmName || '') : 'Tiada stesen') + '</b><span class="fmnowstat">' + (has ? (S.fmPlaying ? '<i class="fmlivedot"></i> Sedang main' : 'Dijeda') : 'Pilih stesen di bawah untuk main') + '</span></div>' +
+          (has ? '<button class="fmplaybtn act" type="button" data-fmbartoggle="1" aria-label="' + (S.fmPlaying ? 'Pause' : 'Play') + '">' + (S.fmPlaying ? '⏸' : '▶') + '</button>' : '') + '</div>' +
+          '<div class="fmvolrow"><button type="button" class="linkbtn fmstopbtn" data-fmstop="1" ' + (has ? '' : 'disabled') + '>⏹ Stop</button><span aria-hidden="true">🔊</span><input type="range" id="fmVolIn" min="0" max="100" value="' + vol + '" aria-label="Volume" ' + (has ? '' : 'disabled') + '></div></div>';
+      }
       function fmPlayerHtml() {
         return '<section class="panel"><h2>📻 Internet radio</h2>' +
           '<p class="muted small" style="margin-top:0">Streaming over mobile data, bukan radio FM sebenar. Sesetengah pautan disumbang pengguna dan belum disahkan dari sini — kalau satu stesen tak nak main, cuba yang lain.</p>' +
+          '<div id="fmNow">' + fmNowHtml() + '</div>' +
           '<input class="ed" id="fmSearchIn" type="text" placeholder="🔍 Cari stesen…" value="' + esc(S.fmSearch || '') + '" style="margin-bottom:8px">' +
           '<div id="fmGroups">' + fmGroupsHtml() + '</div>' +
           '<div class="fmadd"><div class="fmgrouplabel">Tambah stesen sendiri</div><div class="chat-name"><input class="ed" id="fmNameIn" type="text" maxlength="30" placeholder="Nama stesen"><input class="ed" id="fmUrlIn" type="text" maxlength="300" placeholder="Pautan stream (.mp3 / .aac / .m3u8)"><button class="btn sm sign" type="button" data-fmadd="1">+ Add</button></div></div>' +
           '</section>';
       }
+      function updateFmNow() { var n = $('fmNow'); if (n) n.innerHTML = fmNowHtml(); }
       function fmBarHtml() {
         if (!S.fmUrl) return '';
         return '<div class="fmbarin"><span class="fmbarart" style="' + fmTileStyle(S.fmName || '') + '">' + (S.fmPlaying ? fmEq('fmeq') : '📻') + '</span>' +
@@ -1995,6 +2075,7 @@
       function fmTeardownHls() { if (fmHls) { try { fmHls.destroy(); } catch (e) {} fmHls = null; } }
       function fmPlay(url, name) {
         var a = fmAudioEl();
+        a.volume = (S.fmVol == null ? 100 : S.fmVol) / 100;
         if (S.fmUrl === url && S.fmPlaying) { a.pause(); S.fmPlaying = false; render(); return; }
         fmTeardownHls();
         var isM3u8 = /\.m3u8(\?|$)/i.test(url);
@@ -2053,7 +2134,7 @@
         paintRadioList();
       }
 
-      /* bird's eye live map (Leaflet + OpenStreetMap) */
+      /* live rider map (Leaflet + OpenStreetMap), always mounted inline on the Ride tab */
       var bbMap = null, bbMarkers = {}, bbFitDone = false;
       function bbPinIcon(o, fresh) {
         var bg = avColor(o.n);
@@ -2064,6 +2145,13 @@
       }
       function bbCurrentLocs() {
         return (R.loc && typeof R.loc === 'object') ? Object.keys(R.loc).map(function (k) { return R.loc[k]; }).filter(function (o) { return o && typeof o === 'object' && o.lat != null; }) : [];
+      }
+      function bbFitNow() {
+        if (!bbMap) return;
+        var locs = bbCurrentLocs(), pts = locs.map(function (o) { return [o.lat, o.lng]; });
+        if (!pts.length) return;
+        bbFitDone = true;
+        if (pts.length === 1) bbMap.setView(pts[0], 14); else bbMap.fitBounds(pts, { padding: [30, 30] });
       }
       function refreshBbMarkers() {
         if (!bbMap || !window.L) return;
@@ -2081,20 +2169,15 @@
           bbMarkers[o.n].setPopupContent('<b>' + esc(o.n) + '</b><br>' + (fresh ? 'Live' : 'Stale') + ' · ' + esc(timeAgo(o.ts || 0)));
         });
         Object.keys(bbMarkers).forEach(function (n) { if (!seen[n]) { bbMap.removeLayer(bbMarkers[n]); delete bbMarkers[n]; } });
-        if (!bbFitDone && pts.length) {
-          bbFitDone = true;
-          if (pts.length === 1) bbMap.setView(pts[0], 14); else bbMap.fitBounds(pts, { padding: [30, 30] });
-        }
+        var st = $('rideMapStatus'); if (st) st.textContent = pts.length ? '' : 'No live rider pins yet. Tap "Share my location" to appear on the map.';
+        var ltb = $('liveTrackBtn'); if (ltb) { ltb.textContent = '📡 Live Track: ' + (S.liveTrack ? 'ON' : 'OFF'); ltb.className = 'btn sm' + (S.liveTrack ? ' on' : ''); }
+        if (S.liveTrack && pts.length) { bbFitNow(); }
+        else if (!bbFitDone && pts.length) { bbFitNow(); }
       }
-      function openBirdsEye() {
-        var o = $('bbmap'); if (!o) return;
-        S.bbOpen = true; o.hidden = false;
-        o.innerHTML = '<div class="rcard bbcard"><div class="rhead"><b>🗺️ Bird\'s eye view</b><button class="linkbtn" type="button" data-bbclose="1" aria-label="Close">✕</button></div>' +
-          '<p class="muted small" style="margin:4px 0 0">Live positions of everyone currently sharing. Pan and zoom freely — it won\'t re-centre on its own.</p>' +
-          '<div class="bbmap" id="bbCanvas"></div></div>';
-        if (!window.L) { $('bbCanvas').innerHTML = '<p class="empty" style="padding:16px">Map library didn\'t load. Check your internet connection.</p>'; return; }
-        bbMarkers = {}; bbFitDone = false;
-        bbMap = window.L.map('bbCanvas', { zoomControl: true });
+      function initRideMap() {
+        if (bbMap || !window.L) return;
+        var cv = $('rideCanvas'); if (!cv) return;
+        bbMap = window.L.map('rideCanvas', { zoomControl: true });
         window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19, attribution: '© OpenStreetMap'
         }).addTo(bbMap);
@@ -2102,11 +2185,19 @@
         refreshBbMarkers();
         setTimeout(function () { if (bbMap) bbMap.invalidateSize(); }, 80);
       }
-      function closeBirdsEye() {
-        S.bbOpen = false;
-        var o = $('bbmap'); if (o) { o.hidden = true; o.innerHTML = ''; }
-        if (bbMap) { bbMap.remove(); bbMap = null; }
-        bbMarkers = {}; bbFitDone = false;
+      function mountRideMap() {
+        var host = $('rideMapHost'), slot = $('rideMapSlot');
+        if (!host || !slot) return;
+        if (host.parentNode !== slot) slot.appendChild(host);
+        host.hidden = false;
+        if (!window.L) { if (!host.querySelector('.maperr')) host.insertAdjacentHTML('afterbegin', '<p class="empty maperr">Map library didn\'t load. Check your internet connection.</p>'); return; }
+        initRideMap();
+        refreshBbMarkers();
+        setTimeout(function () { if (bbMap) bbMap.invalidateSize(); }, 80);
+      }
+      function parkRideMap() {
+        var host = $('rideMapHost');
+        if (host && host.parentNode && host.parentNode !== document.body) { document.body.appendChild(host); host.hidden = true; }
       }
       function autoAud(m) {
         if (store.get('konvoi.radioauto') === '0' || !m.aud || !AUD_RE.test(m.aud)) return;
@@ -2179,15 +2270,21 @@
       }
 
       /* ---------- inline (per-item) edit ---------- */
-      function rowEditor(r, d) {
+      function rowEditModalHtml(r, d) {
         var did = ' data-did="' + d.id + '"';
-        return '<li class="tl-edit"><div class="erow">' +
+        return '<div class="radio editmodal">' +
+          '<div class="rcard" role="dialog" aria-modal="true" aria-label="Edit checkpoint">' +
+          '<div class="rhead"><b>✎ Edit Checkpoint</b><button class="linkbtn" type="button" data-edclose="row:' + r.uid + '" aria-label="Close">✕</button></div>' +
+          '<div class="fgrid" style="margin-top:14px">' +
           fld('Time', '<input type="time" class="ed" data-ed="row" data-id="' + r.uid + '"' + did + ' data-f="t" value="' + esc(r.t) + '">') +
-          fld('Activity', inp('row', r.uid, 'act', r.act, 'Activity', did)) +
+          '<div class="full">' + fld('Activity', inp('row', r.uid, 'act', r.act, 'Activity', did)) + '</div>' +
           rowLocFields(r, did) +
           '<div class="full">' + fld('Backup activity', inp('row', r.uid, 'alt', r.alt, 'Backup', did)) + '</div>' +
           '<div class="full">' + fld('Comment / Distance (e.g. ~50 km)', '<textarea class="ed" data-ed="row" data-id="' + r.uid + '"' + did + ' data-f="note">' + esc(r.note) + '</textarea>') + '</div>' +
-          '<div class="rowact"><button class="btn sm danger" type="button" data-rm="row" data-id="' + r.uid + '"' + did + '>Delete</button><button class="btn sm sign" type="button" data-edclose="row:' + r.uid + '">Done</button></div></div></li>';
+          '</div>' +
+          '<div class="rowact" style="margin-top:14px"><button class="btn sm danger" type="button" data-rm="row" data-id="' + r.uid + '"' + did + '>Delete</button>' +
+          '<button class="btn sign" type="button" data-edclose="row:' + r.uid + '" style="flex:1">Update Checkpoint</button></div>' +
+          '</div></div>';
       }
       function dayHeadEditor(t, d) {
         return '<div class="erow" style="display:block;margin:14px 0"><div class="fgrid">' +
@@ -2273,26 +2370,22 @@
         var names = memberNames(t), me = S.who, price = ridePrice(), km = tripKm(t), tot = 0;
         var picker = names.length ? '<div class="who-bar" style="display:grid"><span><b>Who are you?</b></span><div class="links">' + names.map(function (nm) { return '<button class="chip" type="button" data-iam="' + esc(nm) + '">' + esc(nm) + '</button>'; }).join('') + '</div></div>' : '<p class="muted small">Open the Chat tab and join with your name first.</p>';
 
-        /* live location */
-        var locs = (R.loc && typeof R.loc === 'object') ? Object.keys(R.loc).map(function (k) { return R.loc[k]; }).filter(function (o) { return o && typeof o === 'object' && o.lat != null; }) : [];
-        locs.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+        /* live location + live map (the actual Leaflet canvas is a persistent node moved into #rideMapSlot by mountRideMap()) */
         var sharing = S.watchId != null;
-        var locList = locs.length ? '<ul class="list" style="margin-top:10px">' + locs.map(function (o) {
-          var fresh = Date.now() - (o.ts || 0) < 5 * 60000;
-          return '<li><span class="grow"><b>' + esc(o.n) + '</b> <span class="pill ' + (fresh ? 'ok' : 'amber') + '">' + (fresh ? 'Live' : 'Stale') + '</span> <span class="muted small">' + esc(timeAgo(o.ts || 0)) + '</span></span>' +
-            '<a class="btn sm" href="https://www.google.com/maps?q=' + esc(o.lat) + ',' + esc(o.lng) + '" target="_blank" rel="noopener">📍 Maps</a></li>';
-        }).join('') + '</ul>' : '<p class="empty">Nobody is sharing yet.</p>';
         var fm = fmPlayerHtml();
-        var mapBtn = locs.length ? '<button class="btn" type="button" data-openbb="1">🗺️ Bird\'s eye map</button>' : '';
         var live = '<section class="panel"><h2>📍 Live location</h2>' +
-          (me ? '<div class="links"><button class="btn sign" type="button" ' + (sharing ? 'data-locstop="1">Stop sharing' : 'data-locstart="1">Share my location') + '</button>' + mapBtn + '<span class="muted small" style="align-self:center">as <b>' + esc(me) + '</b></span></div>' : picker) +
-          locList + '<p class="muted small" style="margin:8px 0 0">Updates about every 15 seconds while this page stays open on your screen. Sharing stops when you close it.</p></section>';
+          (me ? '<div class="links"><button class="btn sign" type="button" ' + (sharing ? 'data-locstop="1">Stop sharing' : 'data-locstart="1">Share my location') + '</button><span class="muted small" style="align-self:center">as <b>' + esc(me) + '</b></span></div>' : picker) +
+          '<div id="rideMapSlot"></div>' +
+          '<p class="muted small" style="margin:8px 0 0">Updates about every 15 seconds while this page stays open on your screen. Sharing stops when you close it.</p></section>';
 
-        /* safety */
-        var safety = '<section class="panel"><h2>🆘 Emergency</h2>' +
-          '<div class="links"><button class="btn danger" type="button" data-sos="1">🆘 Send SOS to chat</button><a class="btn" href="tel:999">Call 999</a><a class="btn" href="tel:112">Call 112</a></div>' +
-          '<p class="muted small" style="margin-bottom:0">SOS posts your location link in the group chat so everyone sees it.</p></section>';
-                return safety + fm + live;
+        /* safety — compact SOS hero button */
+        var hero = '<div class="ridehero">' +
+          '<button class="btn sosbtn" type="button" data-sos="1">🆘 <span>Trigger SOS Alert</span></button>' +
+          '</div>';
+        var safety = '<section class="panel safetypanel">' + hero +
+          '<div class="links" style="margin-top:4px"><a class="btn sm" href="tel:999">Call 999</a><a class="btn sm" href="tel:112">Call 112</a></div>' +
+          '<p class="muted small" style="margin:8px 0 0">SOS posts your location link in the group chat so everyone sees it.</p></section>';
+        return live + safety + fm;
       }
 
       function heroAct(a) {
@@ -2552,8 +2645,8 @@
         var done = 0; d.rows.forEach(function (r) { if (S.state[key('d', d.id, r.uid)]) done++; });
         var links = (d.gmap ? '<a class="btn sm" href="' + esc(d.gmap) + '" target="_blank" rel="noopener">Google Maps ↗</a>' : '') + (d.waze ? '<a class="btn sm" href="' + esc(d.waze) + '" target="_blank" rel="noopener">Waze ↗</a>' : '') + weatherLinks(dayPlace(t, d));
         var cur = (live.mode === 'live' && live.day.id === d.id) ? live.cur : -1;
+        var editingRow = d.rows.filter(function (r) { return S.editKeys['row:' + r.uid]; })[0];
         var rows = d.rows.map(function (r, i) {
-          if (S.editKeys['row:' + r.uid]) return rowEditor(r, d);
           var ck = !!S.state[key('d', d.id, r.uid)];
           return '<li class="' + (ck ? 'done ' : '') + (i === cur ? 'now ' : '') + (isFuelStop(r) ? 'fuel' : '') + '"><div class="time num">' + esc(r.t || '—') + '</div>' +
             '<input class="tick" type="checkbox" data-done="' + d.id + '_' + r.uid + '" aria-label="Mark done" ' + (ck ? 'checked' : '') + '>' +
@@ -2563,7 +2656,8 @@
         return '<section class="panel">' + '<div class="dayhead"><div><h2>' + esc(d.title || d.label) + ' <button class="pen" type="button" data-edopen="day:' + d.id + '" aria-label="Edit day">✎</button></h2><div class="muted small">' + esc(d.stay) + '</div>' + fuelLine(t, d) + '</div><div class="links">' + links + '</div></div>' +
           chips + (S.editKeys['day:' + d.id] ? dayHeadEditor(t, d) : '') + '<div style="margin:14px 0 4px" class="small muted">' + done + ' / ' + d.rows.length + ' activities done</div><div class="meter"><i style="width:' + (d.rows.length ? done / d.rows.length * 100 : 0) + '%"></i></div>' +
           (rows ? '<ul class="tl">' + rows + '</ul>' : '<p class="empty">No activities yet. Tap <b>+ Add activity</b> to add the first stop.</p>') +
-          '<div class="addbar"><button class="btn sm sign" type="button" data-add="row" data-did="' + d.id + '">+ Add activity</button></div></section>';
+          '<div class="addbar"><button class="btn sm sign" type="button" data-add="row" data-did="' + d.id + '">+ Add activity</button></div></section>' +
+          (editingRow ? rowEditModalHtml(editingRow, d) : '');
       }
 
       function limiterSelectorHtml(t, lim) {
@@ -2943,10 +3037,12 @@
         renderWhoModal();
         renderFmBar();
         var dtEl = document.querySelector && document.querySelector('.daytabs'), dtl = dtEl ? dtEl.scrollLeft : 0;
-        if (!trip()) { $('main').innerHTML = viewWelcome(); wireDrop(); return; }
+        if (!trip()) { parkRideMap(); $('main').innerHTML = viewWelcome(); wireDrop(); return; }
         var t = trip().data;
         $('btnEdit').setAttribute('aria-pressed', S.edit); var etx = $('btnEditTxt'); if (etx) etx.textContent = S.edit ? 'Done' : 'Edit all';
+        parkRideMap();
         $('main').innerHTML = (S.edit ? '<div class="banner">Edit mode active. Changes are saved and synced automatically.</div>' : '') + VIEWS[S.tab](t);
+        if (S.tab === 'ride') mountRideMap();
         chatWatch();
         wireDrop();
         var dt2 = document.querySelector && document.querySelector('.daytabs'); if (dt2 && dtl) dt2.scrollLeft = dtl;
@@ -2957,7 +3053,7 @@
       }
       function rerenderSoft() {
         chatWatch();
-        if (S.bbOpen) refreshBbMarkers();
+        if (S.tab === 'ride') refreshBbMarkers();
         if (S.tab === 'chat' && $('chatLog')) { updateChat(); return; }
         var a = document.activeElement;
         if (a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox'))) { S.pendingRender = true; return; }
@@ -3039,7 +3135,7 @@
           S.openCarrierMenu = null;
           document.querySelectorAll('.c-menu.open').forEach(function (m) { m.classList.remove('open'); });
         }
-        var b = e.target.closest('[data-tab],[data-day],[data-filter],[data-pick],[data-open],[data-del],[data-delyes],[data-delno],[data-add],[data-pay],[data-paycustom],[data-addpay],[data-preset],[data-addexp],[data-rm],[data-resetedit],[data-new],[data-loadsample],[data-picklim],[data-iam],[data-switchme],[data-setfilter],[data-export],[data-copylink],[data-syncnow],[data-cmenu],[data-cclose],[data-recap],[data-recapclose],[data-recapdl],[data-recapshare],[data-shiftyes],[data-shiftno],[data-wxview],[data-fmplay],[data-fmdel],[data-fmstop],[data-fmbartoggle],[data-fmadd],[data-radio],[data-radioclose],[data-radioauto],[data-openbb],[data-bbclose],[data-zoom],[data-closezoom],[data-react],[data-replymsg],[data-replycancel],[data-pin],[data-unpin],[data-chatbell],[data-chatloc],[data-chatimg],[data-rainmust],[data-attview],[data-attall],[data-quickpack],[data-clearchat],[data-emojitoggle],[data-emoji],[data-editmsg],[data-editcancel],[data-quick],[data-modalname],[data-locstart],[data-locstop],[data-sos],[data-addfuel],[data-msg],[data-delmsg],[data-chatname],[data-edopen],[data-edclose],#btnEdit,#btnImport,#btnShareLink,#btnSyncNow');
+        var b = e.target.closest('[data-tab],[data-day],[data-filter],[data-pick],[data-open],[data-del],[data-delyes],[data-delno],[data-add],[data-pay],[data-paycustom],[data-addpay],[data-preset],[data-addexp],[data-rm],[data-resetedit],[data-new],[data-loadsample],[data-picklim],[data-iam],[data-switchme],[data-setfilter],[data-export],[data-copylink],[data-syncnow],[data-cmenu],[data-cclose],[data-recap],[data-recapclose],[data-recapdl],[data-recapshare],[data-shiftyes],[data-shiftno],[data-wxview],[data-fmplay],[data-fmdel],[data-fmstop],[data-fmbartoggle],[data-fmadd],[data-radio],[data-radioclose],[data-radioauto],[data-fitall],[data-livetrack],[data-zoom],[data-closezoom],[data-react],[data-replymsg],[data-replycancel],[data-pin],[data-unpin],[data-chatbell],[data-chatloc],[data-chatimg],[data-rainmust],[data-attview],[data-attall],[data-quickpack],[data-clearchat],[data-emojitoggle],[data-emoji],[data-editmsg],[data-editcancel],[data-quick],[data-modalname],[data-locstart],[data-locstop],[data-sos],[data-addfuel],[data-msg],[data-delmsg],[data-chatname],[data-edopen],[data-edclose],#btnEdit,#btnImport,#btnShareLink,#btnSyncNow');
         if (!b) return;
         var d = b.dataset;
         if (d.cmenu != null) {
@@ -3102,8 +3198,8 @@
         if (d.radio) { if (S.fmPlaying) fmStop(); openRadio(); return; }
         if (d.radioclose) { pttStop(); S.radioOpen = false; var rr = $('radio'); rr.hidden = true; rr.innerHTML = ''; return; }
         if (d.radioauto) { store.set('konvoi.radioauto', b.checked ? '1' : '0'); return; }
-        if (d.openbb) { openBirdsEye(); return; }
-        if (d.bbclose) { closeBirdsEye(); return; }
+        if (d.fitall) { bbFitNow(); return; }
+        if (d.livetrack) { S.liveTrack = !S.liveTrack; refreshBbMarkers(); return; }
         if (d.emojitoggle) { var ep = $('emoPanel'); if (ep) ep.hidden = !ep.hidden; return; }
         if (d.emoji) {
           var et = $('chatIn');
@@ -3386,6 +3482,7 @@
       });
       document.addEventListener('input', function (e) {
         if (e.target.id === 'fmSearchIn') { S.fmSearch = e.target.value; updateFmGroups(); return; }
+        if (e.target.id === 'fmVolIn') { var fv = +e.target.value; S.fmVol = fv; var fau = $('fmAudio'); if (fau) fau.volume = fv / 100; return; }
         if (e.target.id !== 'chatIn') return;
         var ta = e.target; ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
         if (ta.value.trim() && !S.chatEdit) noteTyping();

@@ -2073,29 +2073,27 @@
           x.expenses.push({ uid: nextUid(x.expenses), item: item, amount: amt, note: note || '', ts: Date.now() });
         }, true);
       }
+      function finHidden() { try { return JSON.parse(store.get('konvoi.finHide') || '{}') || {}; } catch (e) { return {}; } }
       function viewFinance(t) {
         var f = finData(t), editing = S.edit, ex = t.expenses || [], entries = t.payments || [];
         var stat = function (v, l, money) { return '<div class="stat"><b class="num' + (money ? ' money' : '') + '">' + v + '</b><span>' + l + '</span></div>'; };
         var cashCls = f.cash < -0.005 ? 'red' : (f.cash > 0.005 ? 'ok' : '');
         var outCls = f.outstanding > 0.005 ? 'amber' : (f.outstanding < -0.005 ? 'ok' : '');
         var outTxt = f.outstanding > 0.005 ? fmtRM(f.outstanding) + ' still to collect' : (f.outstanding < -0.005 ? fmtRM(-f.outstanding) + ' surplus' : 'Fully collected');
-        var collectPct = f.target > 0 ? Math.max(0, Math.min(100, f.collected / f.target * 100)) : 0;
         var opts = function (cur, blank) {
           return (blank ? '<option value="">— Select —</option>' : '') + f.names.map(function (nm) {
             return '<option value="' + esc(nm) + '"' + (cur && String(cur).trim().toLowerCase() === nm.toLowerCase() ? ' selected' : '') + '>' + esc(nm) + '</option>';
           }).join('');
         };
-        var top = '<section class="panel fin-overview"><h2>Finance overview</h2><div class="fin-total">' +
+        var top = '<section class="panel"><div class="fin-total">' +
           '<div><span class="small muted">Cash on hand</span><b class="num ' + cashCls + '">' + fmtRM(f.cash) + '</b>' +
-          '<span class="small muted">Collected payments less expenses</span></div>' +
+          '<span class="small muted">Collected minus spent. Goes red only if more was spent than collected.</span></div>' +
           '<label class="fin-pp"><span class="small muted">Per person (RM)</span>' +
           '<input type="number" min="0" step="0.01" class="ed" data-ed="fund" data-id="fund" data-f="pp" value="' + (f.pp || '') + '" placeholder="0.00" aria-label="Per person (RM)"></label>' +
           '</div>' +
           '<div class="stats" style="margin-top:12px">' + stat(fmtRM(f.target), 'Target', true) + stat(fmtRM(f.collected), 'Collected', true) +
           stat(fmtRM(f.spent), 'Spent', true) + stat(f.lunasN + '/' + f.names.length, 'Settled') + '</div>' +
-          '<div class="fin-collection"><div><b>Fund collection</b><span class="small muted">' + Math.round(collectPct) + '% collected</span></div>' +
-          '<div class="meter"><i style="width:' + collectPct + '%"></i></div>' +
-          '<span class="pill ' + outCls + '">' + outTxt + '</span></div></section>';
+          '<p class="small" style="margin:10px 0 0"><span class="pill ' + outCls + '">' + outTxt + '</span></p></section>';
 
         var members = !f.names.length ? '<p class="empty">Add members on the Members tab first.</p>' :
           '<div class="fin-stack">' + f.rows.map(function (r, i) {
@@ -2111,7 +2109,7 @@
               '<span class="fin-custom"><input type="number" min="0" step="0.01" id="cust-' + i + '" placeholder="RM" aria-label="Custom amount for ' + esc(r.name) + '">' +
               '<button class="btn sm" type="button" data-paycustom="' + esc(r.name) + '" data-idx="' + i + '">Add</button></span></div></div>';
           }).join('') + '</div>';
-        var members_panel = '<section class="panel fin-full"><h2>Contributions</h2>' + members + '</section>';
+        var members_panel = '<section class="panel"><h2>Per member</h2>' + members + '</section>';
 
         var form = !f.names.length ? '' :
           '<div class="fin-form"><select id="finWho" aria-label="Member">' + opts(null, true) + '</select>' +
@@ -2119,13 +2117,16 @@
           '<input id="finNote" type="text" placeholder="Note (optional)" aria-label="Note">' +
           '<button class="btn sm sign" type="button" data-addpay="1">+ Add payment</button></div>';
         var legacyN = f.rows.filter(function (r) { return r.legacy; }).length;
-        var log = (entries.length ? '<ul class="list fin-log">' + entries.slice().reverse().map(function (p) {
+        var log = (entries.length ? '<ul class="list">' + entries.slice().reverse().map(function (p) {
             return '<li><span class="grow"><b>' + esc(p.who) + '</b>' + (p.note ? ' <span class="muted small">· ' + esc(p.note) + '</span>' : '') + '</span>' +
               '<span class="num">' + fmtRM(p.amount) + '</span>' +
               '<button class="pen" type="button" data-rm="pay" data-id="' + p.uid + '" aria-label="Delete payment">✕</button>' + '</li>';
           }).join('') + '</ul>' : '<p class="empty">No payments logged yet.</p>') +
           (legacyN ? '<p class="muted small">' + legacyN + ' member(s) have an old tick-box payment. It moves into this log when you add a new payment.</p>' : '');
-        var pay_panel = '<section class="panel"><h2>Payments</h2>' + form + log + '</section>';
+        var fh = finHidden();
+        var togg = function (k) { return '<button class="btn sm" type="button" data-fintoggle="' + k + '" aria-expanded="' + (fh[k] ? 'false' : 'true') + '">' + (fh[k] ? 'Show' : 'Hide') + '</button>'; };
+        var pay_panel = '<section class="panel"><div class="fin-sec-head"><h2>Payment log</h2>' + togg('pay') + '</div>' + form +
+          (fh.pay ? '<p class="muted small fin-collapsed">Log hidden. Tap Show to see ' + entries.length + ' payment(s).</p>' : log) + '</section>';
 
         var presets = ['Makan', 'Homestay', 'Minyak', 'Tol', 'Lain-lain'];
         var expForm = '<div class="fin-chips">' + presets.map(function (p) {
@@ -2148,16 +2149,18 @@
           (exHtml || '<p class="empty">No expenses yet.</p>') + '</section>';
 
         var tx = transactions(t).slice().reverse();
-        var txHtml = tx.length ? '<ul class="list fin-transactions">' + tx.map(function (x) {
+        var txHtml = tx.length ? '<ul class="list">' + tx.map(function (x) {
           var sign = x.amount >= 0 ? '+' : '-';
           var cls = x.kind === 'pay' ? 'ok' : 'red';
           return '<li><span class="grow"><b>' + esc(x.label || 'Untitled') + '</b>' + (x.note ? ' <span class="muted small">· ' + esc(x.note) + '</span>' : '') + '</span>' +
             '<span class="pill ' + cls + '">' + sign + fmtRM(Math.abs(x.amount)) + '</span>' +
             '<span class="small muted num">bal ' + fmtRM(x.bal) + '</span></li>';
         }).join('') + '</ul>' : '<p class="empty">No transactions yet.</p>';
-        var txPanel = '<section class="panel fin-full"><h2>Recent activity</h2><p class="muted small" style="margin-top:0">Payments and expenses with the running balance.</p>' + txHtml + '</section>';
+        var txPanel = '<section class="panel"><div class="fin-sec-head"><h2>Recent activity</h2>' + togg('tx') + '</div>' +
+          (fh.tx ? '<p class="muted small fin-collapsed">Hidden. Tap Show to see the latest payments and expenses.</p>' :
+          '<p class="muted small" style="margin-top:0">Every payment and expense, newest first, with the running cash balance after it.</p>' + txHtml) + '</section>';
 
-        return '<div class="fin-page">' + top + '<div class="fin-layout">' + members_panel + pay_panel + spend + txPanel + '</div></div>';
+        return top + members_panel + pay_panel + spend + txPanel;
       }
 
       function blankTrip() {
@@ -2282,7 +2285,7 @@
           S.openCarrierMenu = null;
           document.querySelectorAll('.c-menu.open').forEach(function (m) { m.classList.remove('open'); });
         }
-        var b = e.target.closest('[data-tab],[data-day],[data-filter],[data-pick],[data-open],[data-del],[data-delyes],[data-delno],[data-add],[data-pay],[data-paycustom],[data-addpay],[data-preset],[data-addexp],[data-rm],[data-resetedit],[data-new],[data-loadsample],[data-picklim],[data-iam],[data-switchme],[data-setfilter],[data-export],[data-copylink],[data-syncnow],[data-cmenu],[data-cclose],[data-recap],[data-recapclose],[data-recapdl],[data-recapshare],[data-shiftyes],[data-shiftno],[data-wxview],[data-fmplay],[data-fmdel],[data-fmstop],[data-fmbartoggle],[data-fmadd],[data-radio],[data-radioclose],[data-radioauto],[data-fitall],[data-livetrack],[data-zoom],[data-closezoom],[data-react],[data-replymsg],[data-replycancel],[data-pin],[data-unpin],[data-chatbell],[data-chatloc],[data-chatimg],[data-rainmust],[data-attview],[data-attall],[data-quickpack],[data-clearchat],[data-emojitoggle],[data-emoji],[data-editmsg],[data-editcancel],[data-quick],[data-modalname],[data-locstart],[data-locstop],[data-sos],[data-addfuel],[data-msg],[data-delmsg],[data-chatname],[data-edopen],[data-edclose],#btnEdit,#btnImport,#btnShareLink,#btnSyncNow');
+        var b = e.target.closest('[data-tab],[data-day],[data-filter],[data-pick],[data-open],[data-del],[data-delyes],[data-delno],[data-add],[data-pay],[data-paycustom],[data-addpay],[data-preset],[data-addexp],[data-rm],[data-resetedit],[data-new],[data-loadsample],[data-picklim],[data-iam],[data-switchme],[data-setfilter],[data-export],[data-copylink],[data-syncnow],[data-cmenu],[data-cclose],[data-recap],[data-recapclose],[data-recapdl],[data-recapshare],[data-shiftyes],[data-shiftno],[data-wxview],[data-fmplay],[data-fmdel],[data-fmstop],[data-fmbartoggle],[data-fmadd],[data-radio],[data-radioclose],[data-radioauto],[data-fitall],[data-livetrack],[data-zoom],[data-closezoom],[data-react],[data-replymsg],[data-replycancel],[data-pin],[data-unpin],[data-chatbell],[data-chatloc],[data-chatimg],[data-rainmust],[data-attview],[data-attall],[data-quickpack],[data-clearchat],[data-emojitoggle],[data-emoji],[data-editmsg],[data-editcancel],[data-quick],[data-modalname],[data-locstart],[data-locstop],[data-sos],[data-addfuel],[data-msg],[data-delmsg],[data-chatname],[data-edopen],[data-edclose],[data-fintoggle],#btnEdit,#btnImport,#btnShareLink,#btnSyncNow');
         if (!b) return;
         var d = b.dataset;
         if (d.cmenu != null) {
@@ -2431,6 +2434,7 @@
         }
         if (d.loadsample) { S.hideSample = false; store.set('konvoi.hideSample', '0'); S.tripId = 'dec2026'; queueWrite('meta/hideSample', null); render(); return; }
         if (d.resetedit) { delete S.edits.dec2026; store.set('konvoi.edits', JSON.stringify(S.edits)); queueWrite('trips/dec2026', null); render(); toast('Restored to the original trip.'); return; }
+        if (d.fintoggle) { var fhs = finHidden(); fhs[d.fintoggle] = !fhs[d.fintoggle]; store.set('konvoi.finHide', JSON.stringify(fhs)); render(); return; }
         if (d.pay) { addPayment(d.pay, +d.amt); return; }
         if (d.preset) { var pi = $('finItem'); if (pi) pi.value = d.preset; return; }
         if (d.addexp) {

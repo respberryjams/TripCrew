@@ -262,10 +262,7 @@
     table.fmt { width: 100%; border-collapse: collapse; font-size: .9rem; }
     table.fmt th, table.fmt td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: top; }
     .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .fin-page { display: grid; gap: 14px; min-width: 0; }
-    .fin-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; min-width: 0; }
-    .fin-full { grid-column: 1 / -1; }
-    .fin-stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+    .fin-stack { display: grid; gap: 12px; }
     .fin-block { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 8px; min-width: 0; }
     .fin-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
     .fin-head b { font-family: var(--display); font-size: 1.15rem; font-weight: 600; margin-right: auto; overflow-wrap: anywhere; }
@@ -281,27 +278,19 @@
     .fin-edit .wide { grid-column: 1 / -1; }
     .fin-edit .btn { grid-column: 1 / -1; justify-self: end; }
     @media (max-width: 560px) { .fin-edit { grid-template-columns: 1fr; } }
-    .fin-total { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
-    .fin-total > div { display: grid; gap: 3px; }
+    .fin-total { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; justify-content: space-between; }
     .fin-total b { display: block; font-family: var(--display); font-size: clamp(1.6rem, 7vw, 3rem); font-weight: 600; line-height: 1.05; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     .fin-total b.red { color: var(--red); } .fin-total b.ok { color: var(--ok); }
     .fin-pp { display: grid; gap: 4px; min-width: 0; }
-    .fin-pp input { width: 180px; max-width: 100%; }
-    .fin-collection { display: grid; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
-    .fin-collection > div:first-child { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; }
-    .fin-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .fin-pp input { width: 160px; max-width: 100%; }
+    .fin-form { display: grid; grid-template-columns: minmax(0, 1.2fr) 110px minmax(0, 1fr) auto; gap: 8px; margin-bottom: 12px; }
     .fin-form input, .fin-form select { min-width: 0; font: inherit; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
-    .fin-form input[type="text"]:last-of-type, .fin-form button { grid-column: 1 / -1; }
     .fin-quick { display: flex; gap: 6px; flex-wrap: wrap; }
-    .fin-log li, .fin-transactions li { align-items: center; }
+    @media (max-width: 560px) { .fin-form { grid-template-columns: 1fr 1fr; } .fin-form button { grid-column: 1 / -1; } }
     .fin-custom { display: inline-flex; gap: 6px; align-items: center; }
     .fin-custom input { width: 96px; min-width: 0; font: inherit; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
     .stat b.money { font-size: clamp(.95rem, 4.2vw, 1.3rem); overflow-wrap: anywhere; white-space: normal; text-overflow: clip; }
     .empty { padding: 18px 0; color: var(--mute); }
-    @media (max-width: 640px) {
-      .fin-layout { grid-template-columns: minmax(0, 1fr); }
-      .fin-full { grid-column: auto; }
-    }
 
     .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; max-width: min(92vw, 520px); z-index: 20; font-weight: 500; box-shadow: 0 6px 20px rgba(0,0,0,.25); overflow-wrap: anywhere; }
     @media (prefers-reduced-motion: no-preference) { .meter i { transition: width .25s; } }
@@ -778,3 +767,11 @@
     .maptools { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 8px; z-index: 450; }
     .maptools .btn { background: var(--surface); border-color: var(--line-strong); box-shadow: 0 4px 10px rgba(0,0,0,.2); font-weight: 700; font-size: .82rem; padding: 7px 12px; }
     .maptools .btn.on { background: var(--sign); border-color: var(--sign); color: #fff; }
+
+    /* finance: compact layout + collapsible sections */
+.fin-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.fin-sec-head h2 { margin: 0; }
+.fin-collapsed { margin: 0; padding: 4px 0; }
+.fin-block { padding: 10px; gap: 6px; }
+.fin-quick .btn.sm { padding: 4px 10px; }
+@media (min-width: 720px) { .fin-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }

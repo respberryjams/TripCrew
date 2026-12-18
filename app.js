@@ -2119,7 +2119,7 @@
         var legacyN = f.rows.filter(function (r) { return r.legacy; }).length;
         var log = (entries.length ? '<ul class="list">' + entries.slice().reverse().map(function (p) {
             return '<li><span class="grow"><b>' + esc(p.who) + '</b>' + (p.note ? ' <span class="muted small">· ' + esc(p.note) + '</span>' : '') + '</span>' +
-              '<span class="num">' + fmtRM(p.amount) + '</span>' +
+              '<span class="num pay-in">+' + fmtRM(p.amount) + '</span>' +
               '<button class="pen" type="button" data-rm="pay" data-id="' + p.uid + '" aria-label="Delete payment">✕</button>' + '</li>';
           }).join('') + '</ul>' : '<p class="empty">No payments logged yet.</p>') +
           (legacyN ? '<p class="muted small">' + legacyN + ' member(s) have an old tick-box payment. It moves into this log when you add a new payment.</p>' : '');
@@ -2143,7 +2143,7 @@
             inp('exp', e.uid, 'note', e.note, 'Note (optional)', ' style="grid-column:1/-1"') +
             '<button class="btn sm danger" type="button" data-rm="exp" data-id="' + e.uid + '">Delete</button>' + (editing ? '' : '<button class="btn sm sign" type="button" data-edclose="exp:' + e.uid + '">Done</button>') + '</div></div>';
           return '<div class="fin-row"><span class="grow"><b>' + esc(e.item || 'Untitled') + '</b>' +
-            (e.note ? '<div class="small muted">' + linkify(e.note) + '</div>' : '') + '</span><span class="amt">-' + fmtRM(e.amount) + '</span><button class="pen" type="button" data-edopen="exp:' + e.uid + '" aria-label="Edit expense">✎</button></div>';
+            (e.note ? '<div class="small muted">' + linkify(e.note) + '</div>' : '') + '</span><span class="amt exp-out">-' + fmtRM(e.amount) + '</span><button class="pen" type="button" data-edopen="exp:' + e.uid + '" aria-label="Edit expense">✎</button></div>';
         }).join('');
         var spend = '<section class="panel"><h2>Expenses</h2>' + expForm +
           (exHtml || '<p class="empty">No expenses yet.</p>') + '</section>';

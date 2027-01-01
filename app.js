@@ -1218,12 +1218,41 @@ var SAMPLE = {"name":"December 2026","limiterUid":null,"days":[{"id":"d1","name"
     var opts = '<option value=""' + (curVal === '' ? ' selected' : '') + '>Auto (Shortest range)</option>' + ranged.map(function (m) { return '<option value="' + esc(m.uid) + '"' + (curVal === String(m.uid) ? ' selected' : '') + '>' + esc(m.name) + ' (' + m.range + ' km)</option>'; }).join('');
     return '<div class="lim-bar"><div style="flex:1;min-width:180px"><b>⛽ Fuel Reference: ' + esc(lim.name) + ' (' + lim.range + ' km)</b></div><select data-setlimiter="1">' + opts + '</select></div>';
   }
+  /* ---------- roster: nama yang pernah ikut mana-mana trip ---------- */
+  function rosterAll() {
+    var saved = [];
+    try { saved = JSON.parse(store.get('konvoi.roster') || '[]') || []; } catch (e) { saved = []; }
+    var seen = {}, out = [];
+    function add(m) {
+      var nm = String(m.name || '').trim(); if (!nm) return;
+      var k = nm.toLowerCase(); if (seen[k]) return; seen[k] = 1;
+      out.push({ name: nm, bike: m.bike || '', pillion: m.pillion || '', fuel: m.fuel || '', range: +m.range || 0, tank: +m.tank || 0 });
+    }
+    [{ data: S.edits.dec2026 || SAMPLE }].concat(S.imported).forEach(function (x) { (x.data.members || []).forEach(add); });
+    saved.forEach(add);
+    store.set('konvoi.roster', JSON.stringify(out));
+    return out;
+  }
+  function rosterChipsHtml(t) {
+    var inTrip = {};
+    t.members.forEach(function (m) { inTrip[String(m.name || '').trim().toLowerCase()] = 1; });
+    var pool = rosterAll().filter(function (m) { return !inTrip[m.name.toLowerCase()]; });
+    if (!pool.length) return '';
+    return '<div class="roster" style="margin-bottom:14px"><div class="fin-sec-head"><span class="small muted">Tambah dari trip lain (tekan nama)</span>' +
+      '<button class="btn sm sign" type="button" data-rosteraddall="1">+ Tambah semua (' + pool.length + ')</button></div>' +
+      '<div class="links" style="margin-top:8px">' + pool.map(function (m) {
+        return '<button class="chip" type="button" data-rosteradd="' + esc(m.name) + '">+ ' + esc(m.name) + '</button>';
+      }).join('') + '</div></div>';
+  }
+  function rosterAddMember(t, m) {
+    t.members.push({ uid: nextUid(t.members), name: m.name, bike: m.bike, pillion: m.pillion, fuel: m.fuel, range: m.range, tank: m.tank });
+  }
   function viewAhli(t) {
-    if (!t.members.length) return '<section class="panel"><h2>Group members</h2><p class="empty">No members yet.</p><div class="addbar"><button class="btn sm sign" type="button" data-add="mem">+ Add member</button></div></section>';
+    if (!t.members.length) return '<section class="panel"><h2>Group members</h2>' + rosterChipsHtml(t) + '<p class="empty">No members yet.</p><div class="addbar"><button class="btn sm sign" type="button" data-add="mem">+ Add member</button></div></section>';
     var lim = getLimiter(t), max = Math.max.apply(null, t.members.map(function (m) { return m.range; }).concat([1]));
     var editingMem = t.members.filter(function (m) { return S.editKeys['mem:' + m.uid]; })[0];
     var memModal = editingMem ? '<div class="radio editmodal"><div class="rcard" role="dialog" aria-modal="true"><div class="rhead"><b>✎ Edit Member: ' + esc(editingMem.name || 'Baru') + '</b><button class="linkbtn" type="button" data-edclose="mem:' + editingMem.uid + '">✕</button></div><div style="margin-top:12px">' + memEditorFields(editingMem) + '</div></div></div>' : '';
-    return '<section class="panel"><h2>Group members</h2>' + limiterSelectorHtml(t, lim) +
+    return '<section class="panel"><h2>Group members</h2>' + rosterChipsHtml(t) + limiterSelectorHtml(t, lim) +
       '<div class="members">' + t.members.map(function (m, mi) {
         var isLim = lim && String(m.uid) === String(lim.uid), plate = 'MY-' + String(mi + 1).padStart(2, '0');
         return '<article class="member idcard"><button class="pen idpen" type="button" data-edopen="mem:' + m.uid + '" aria-label="Edit member">✎</button>' +
@@ -1578,7 +1607,7 @@ var SAMPLE = {"name":"December 2026","limiterUid":null,"days":[{"id":"d1","name"
   /* events */
   document.addEventListener('click', function (e) {
     if (!e.target.closest('.c-drop') && S.openCarrierMenu != null) { S.openCarrierMenu = null; document.querySelectorAll('.c-menu.open').forEach(function (m) { m.classList.remove('open'); }); }
-    var b = e.target.closest('[data-tab],[data-day],[data-poi],[data-finopen],[data-finclose],[data-add],[data-pay],[data-paycustom],[data-addpay],[data-preset],[data-addexp],[data-rm],[data-new],[data-loadsample],[data-iam],[data-switchme],[data-export],[data-copylink],[data-syncnow],[data-radio],[data-radioclose],[data-fitall],[data-livetrack],[data-zoom],[data-closezoom],[data-react],[data-replymsg],[data-replycancel],[data-pin],[data-unpin],[data-chatbell],[data-chatloc],[data-chatimg],[data-clearchat],[data-emojitoggle],[data-emoji],[data-editmsg],[data-editcancel],[data-modalname],[data-locstart],[data-locstop],[data-sos],[data-msg],[data-delmsg],[data-chatname],[data-edopen],[data-edclose],[data-attview],[data-attall],[data-quickpack],[data-wxview],[data-shiftyes],[data-shiftno],[data-rainmust],[data-recap],[data-recapclose],[data-recapdl],[data-recapshare],[data-cmenu],[data-cclose],[data-filter],[data-setfilter],#btnEdit,#btnImport,#btnShareLink,#btnSyncNow');
+    var b = e.target.closest('[data-tab],[data-day],[data-poi],[data-finopen],[data-finclose],[data-add],[data-pay],[data-paycustom],[data-addpay],[data-preset],[data-addexp],[data-rm],[data-new],[data-loadsample],[data-iam],[data-switchme],[data-export],[data-copylink],[data-syncnow],[data-radio],[data-radioclose],[data-fitall],[data-livetrack],[data-zoom],[data-closezoom],[data-react],[data-replymsg],[data-replycancel],[data-pin],[data-unpin],[data-chatbell],[data-chatloc],[data-chatimg],[data-clearchat],[data-emojitoggle],[data-emoji],[data-editmsg],[data-editcancel],[data-modalname],[data-locstart],[data-locstop],[data-sos],[data-msg],[data-delmsg],[data-chatname],[data-edopen],[data-edclose],[data-attview],[data-attall],[data-quickpack],[data-wxview],[data-shiftyes],[data-shiftno],[data-rainmust],[data-recap],[data-recapclose],[data-recapdl],[data-recapshare],[data-cmenu],[data-cclose],[data-filter],[data-setfilter],[data-rosteradd],[data-rosteraddall],#btnEdit,#btnImport,#btnShareLink,#btnSyncNow');
     if (!b) return;
     var d = b.dataset;
     if (d.finopen) { openFinModal(d.finopen); return; }
@@ -1663,6 +1692,21 @@ var SAMPLE = {"name":"December 2026","limiterUid":null,"days":[{"id":"d1","name"
         else if (d.rm === 'note') { x.notes = x.notes.concat(x.packNotes); x.packNotes = []; x.notes.splice(+d.id, 1); }
         else if (d.rm === 'row') { var dy = findDay(x, d.did); if (dy) dy.rows = keep(dy.rows); delete S.editKeys['row:' + d.id]; }
       }, true, 'Deleted.');
+      return;
+    }
+    if (d.rosteradd) {
+      var rn = d.rosteradd.toLowerCase();
+      var rsrc = rosterAll().filter(function (m) { return m.name.toLowerCase() === rn; })[0];
+      if (rsrc) mutate(function (x) { rosterAddMember(x, rsrc); }, true);
+      toast('Ditambah: ' + (rsrc ? rsrc.name : d.rosteradd));
+      return;
+    }
+    if (d.rosteraddall) {
+      mutate(function (x) {
+        var inT = {}; x.members.forEach(function (m) { inT[String(m.name || '').trim().toLowerCase()] = 1; });
+        rosterAll().forEach(function (m) { if (!inT[m.name.toLowerCase()]) rosterAddMember(x, m); });
+      }, true);
+      toast('Semua ahli dari trip lain ditambah.');
       return;
     }
     if (d.setfilter) S.filter = d.setfilter;

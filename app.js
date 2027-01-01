@@ -1218,14 +1218,21 @@ var SAMPLE = {"name":"December 2026","limiterUid":null,"days":[{"id":"d1","name"
     var opts = '<option value=""' + (curVal === '' ? ' selected' : '') + '>Auto (Shortest range)</option>' + ranged.map(function (m) { return '<option value="' + esc(m.uid) + '"' + (curVal === String(m.uid) ? ' selected' : '') + '>' + esc(m.name) + ' (' + m.range + ' km)</option>'; }).join('');
     return '<div class="lim-bar"><div style="flex:1;min-width:180px"><b>⛽ Fuel Reference: ' + esc(lim.name) + ' (' + lim.range + ' km)</b></div><select data-setlimiter="1">' + opts + '</select></div>';
   }
+  /* nama yang dibuang dari senarai roster (disimpan lowercase) */
+  function hiddenRoster() {
+    var h = {};
+    try { (JSON.parse(store.get('konvoi.rosterHidden') || '[]') || []).forEach(function (n) { h[n] = 1; }); } catch (e) {}
+    return h;
+  }
+  function setHiddenRoster(h) { store.set('konvoi.rosterHidden', JSON.stringify(Object.keys(h))); }
   /* ---------- roster: nama yang pernah ikut mana-mana trip ---------- */
   function rosterAll() {
     var saved = [];
     try { saved = JSON.parse(store.get('konvoi.roster') || '[]') || []; } catch (e) { saved = []; }
-    var seen = {}, out = [];
+    var seen = {}, out = [], hid = hiddenRoster();
     function add(m) {
       var nm = String(m.name || '').trim(); if (!nm) return;
-      var k = nm.toLowerCase(); if (seen[k]) return; seen[k] = 1;
+      var k = nm.toLowerCase(); if (seen[k] || hid[k]) return; seen[k] = 1;
       out.push({ name: nm, bike: m.bike || '', pillion: m.pillion || '', fuel: m.fuel || '', range: +m.range || 0, tank: +m.tank || 0 });
     }
     [{ data: S.edits.dec2026 || SAMPLE }].concat(S.imported).forEach(function (x) { (x.data.members || []).forEach(add); });
@@ -1237,12 +1244,17 @@ var SAMPLE = {"name":"December 2026","limiterUid":null,"days":[{"id":"d1","name"
     var inTrip = {};
     t.members.forEach(function (m) { inTrip[String(m.name || '').trim().toLowerCase()] = 1; });
     var pool = rosterAll().filter(function (m) { return !inTrip[m.name.toLowerCase()]; });
-    if (!pool.length) return '';
-    return '<div class="roster" style="margin-bottom:14px"><div class="fin-sec-head"><span class="small muted">Tambah dari trip lain (tekan nama)</span>' +
-      '<button class="btn sm sign" type="button" data-rosteraddall="1">+ Tambah semua (' + pool.length + ')</button></div>' +
+    var addAll = pool.length ? '<button class="btn sm sign" type="button" data-rosteraddall="1">+ Tambah semua (' + pool.length + ')</button>' : '';
+    var newRow = S.rosterNew
+      ? '<div class="fin-custom" style="margin-top:8px"><input id="rosterNewIn" type="text" maxlength="24" placeholder="Nama ahli baru" aria-label="Nama ahli baru" style="flex:1">' +
+        '<button class="btn sm sign" type="button" data-rosternewsave="1">Simpan</button></div>'
+      : '';
+    return '<div class="roster" style="margin-bottom:14px"><div class="fin-sec-head"><span class="small muted">Tambah dari trip lain (tekan nama)</span>' + addAll + '</div>' +
       '<div class="links" style="margin-top:8px">' + pool.map(function (m) {
-        return '<button class="chip" type="button" data-rosteradd="' + esc(m.name) + '">+ ' + esc(m.name) + '</button>';
-      }).join('') + '</div></div>';
+        return '<span style="display:inline-flex;align-items:center"><button class="chip" type="button" data-rosteradd="' + esc(m.name) + '">+ ' + esc(m.name) + '</button>' +
+          '<button class="linkbtn" type="button" data-rosterdel="' + esc(m.name) + '" aria-label="Buang ' + esc(m.name) + ' dari senarai" title="Buang dari senarai">✕</button></span>';
+      }).join('') +
+      '<button class="chip" type="button" data-rosternew="1">+ Ahli baru</button></div>' + newRow + '</div>';
   }
   function rosterAddMember(t, m) {
     t.members.push({ uid: nextUid(t.members), name: m.name, bike: m.bike, pillion: m.pillion, fuel: m.fuel, range: m.range, tank: m.tank });
@@ -1607,7 +1619,7 @@ var SAMPLE = {"name":"December 2026","limiterUid":null,"days":[{"id":"d1","name"
   /* events */
   document.addEventListener('click', function (e) {
     if (!e.target.closest('.c-drop') && S.openCarrierMenu != null) { S.openCarrierMenu = null; document.querySelectorAll('.c-menu.open').forEach(function (m) { m.classList.remove('open'); }); }
-    var b = e.target.closest('[data-tab],[data-day],[data-poi],[data-finopen],[data-finclose],[data-add],[data-pay],[data-paycustom],[data-addpay],[data-preset],[data-addexp],[data-rm],[data-new],[data-loadsample],[data-iam],[data-switchme],[data-export],[data-copylink],[data-syncnow],[data-radio],[data-radioclose],[data-fitall],[data-livetrack],[data-zoom],[data-closezoom],[data-react],[data-replymsg],[data-replycancel],[data-pin],[data-unpin],[data-chatbell],[data-chatloc],[data-chatimg],[data-clearchat],[data-emojitoggle],[data-emoji],[data-editmsg],[data-editcancel],[data-modalname],[data-locstart],[data-locstop],[data-sos],[data-msg],[data-delmsg],[data-chatname],[data-edopen],[data-edclose],[data-attview],[data-attall],[data-quickpack],[data-wxview],[data-shiftyes],[data-shiftno],[data-rainmust],[data-recap],[data-recapclose],[data-recapdl],[data-recapshare],[data-cmenu],[data-cclose],[data-filter],[data-setfilter],[data-rosteradd],[data-rosteraddall],#btnEdit,#btnImport,#btnShareLink,#btnSyncNow');
+    var b = e.target.closest('[data-tab],[data-day],[data-poi],[data-finopen],[data-finclose],[data-add],[data-pay],[data-paycustom],[data-addpay],[data-preset],[data-addexp],[data-rm],[data-new],[data-loadsample],[data-iam],[data-switchme],[data-export],[data-copylink],[data-syncnow],[data-radio],[data-radioclose],[data-fitall],[data-livetrack],[data-zoom],[data-closezoom],[data-react],[data-replymsg],[data-replycancel],[data-pin],[data-unpin],[data-chatbell],[data-chatloc],[data-chatimg],[data-clearchat],[data-emojitoggle],[data-emoji],[data-editmsg],[data-editcancel],[data-modalname],[data-locstart],[data-locstop],[data-sos],[data-msg],[data-delmsg],[data-chatname],[data-edopen],[data-edclose],[data-attview],[data-attall],[data-quickpack],[data-wxview],[data-shiftyes],[data-shiftno],[data-rainmust],[data-recap],[data-recapclose],[data-recapdl],[data-recapshare],[data-cmenu],[data-cclose],[data-filter],[data-setfilter],[data-rosteradd],[data-rosteraddall],[data-rosternew],[data-rosternewsave],[data-rosterdel],#btnEdit,#btnImport,#btnShareLink,#btnSyncNow');
     if (!b) return;
     var d = b.dataset;
     if (d.finopen) { openFinModal(d.finopen); return; }
@@ -1692,6 +1704,31 @@ var SAMPLE = {"name":"December 2026","limiterUid":null,"days":[{"id":"d1","name"
         else if (d.rm === 'note') { x.notes = x.notes.concat(x.packNotes); x.packNotes = []; x.notes.splice(+d.id, 1); }
         else if (d.rm === 'row') { var dy = findDay(x, d.did); if (dy) dy.rows = keep(dy.rows); delete S.editKeys['row:' + d.id]; }
       }, true, 'Deleted.');
+      return;
+    }
+    if (d.rosterdel) {
+      var dn = d.rosterdel.toLowerCase(), hh = hiddenRoster();
+      hh[dn] = 1; setHiddenRoster(hh);
+      var sv = []; try { sv = JSON.parse(store.get('konvoi.roster') || '[]') || []; } catch (e) { sv = []; }
+      store.set('konvoi.roster', JSON.stringify(sv.filter(function (m) { return String(m.name || '').toLowerCase() !== dn; })));
+      render(); toast('Dibuang dari senarai: ' + d.rosterdel);
+      return;
+    }
+    if (d.rosternew) { S.rosterNew = !S.rosterNew; render(); if (S.rosterNew) { var rni = $('rosterNewIn'); if (rni) rni.focus(); } return; }
+    if (d.rosternewsave) {
+      var nname = (($('rosterNewIn') || {}).value || '').trim().slice(0, 24);
+      if (!nname) { toast('Tulis nama dulu.'); return; }
+      var saved = [];
+      try { saved = JSON.parse(store.get('konvoi.roster') || '[]') || []; } catch (e) { saved = []; }
+      if (!saved.some(function (m) { return String(m.name || '').toLowerCase() === nname.toLowerCase(); })) saved.push({ name: nname, bike: '', pillion: '', fuel: '', range: 0, tank: 0 });
+      store.set('konvoi.roster', JSON.stringify(saved));
+      var hh2 = hiddenRoster(); delete hh2[nname.toLowerCase()]; setHiddenRoster(hh2);
+      S.rosterNew = false;
+      mutate(function (x) {
+        var dup = x.members.some(function (m) { return String(m.name || '').trim().toLowerCase() === nname.toLowerCase(); });
+        if (!dup) x.members.push({ uid: nextUid(x.members), name: nname, bike: '', pillion: '', fuel: '', range: 0, tank: 0 });
+      }, true);
+      toast('Ahli ditambah: ' + nname);
       return;
     }
     if (d.rosteradd) {

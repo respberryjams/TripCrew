@@ -1101,13 +1101,22 @@ var SAMPLE = {"name":"December 2026","limiterUid":null,"days":[{"id":"d1","name"
       (S.wxCompact ? wtable : '<div class="wxrow">' + wrows + '</div>') +
       '<p class="muted small" style="margin:8px 0 0">Forecast by Open-Meteo, up to 16 days ahead. Set each day\'s town under Edit, Schedule, Weather location.</p></section>' : '';
     var notesHtml = '';
+    var editNoteIdx = -1;
+    notes.forEach(function (n, i) { if (editNoteIdx < 0 && S.editKeys['note:' + i]) editNoteIdx = i; });
     var noteRows = notes.map(function (n, i) {
-      if (S.editKeys['note:' + i] || S.edit) return '<li style="display:block"><div class="erow">' + inp('note', i, 'text', n, 'Note') + '<div class="rowact"><button class="btn sm danger" type="button" data-rm="note" data-id="' + i + '">Delete</button><button class="btn sm sign" type="button" data-edclose="note:' + i + '">Done</button></div></div></li>';
-      return '<li><span class="grow">' + linkify(n) + '</span><button class="pen" type="button" data-edopen="note:' + i + '" aria-label="Edit note">✎</button></li>';
+      return '<li><span class="grow">' + linkify(n) + '</span><button class="pen" type="button" data-edopen="note:' + i + '" aria-label="Edit nota">✎</button></li>';
     }).join('');
+    var noteModal = '';
+    if (editNoteIdx >= 0) {
+      noteModal = '<div class="radio editmodal"><div class="rcard" role="dialog" aria-modal="true" aria-label="Edit nota">' +
+        '<div class="rhead"><b>✎ ' + (notes[editNoteIdx] ? 'Edit Nota' : 'Nota Baru') + '</b><button class="linkbtn" type="button" data-edclose="note:' + editNoteIdx + '" aria-label="Tutup">✕</button></div>' +
+        '<textarea class="ed" data-ed="note" data-id="' + editNoteIdx + '" rows="8" placeholder="Tulis nota di sini…" style="width:100%;margin-top:12px;min-height:160px">' + esc(notes[editNoteIdx]) + '</textarea>' +
+        '<div class="rowact" style="margin-top:12px"><button class="btn sm danger" type="button" data-rm="note" data-id="' + editNoteIdx + '">Delete</button>' +
+        '<button class="btn sign" type="button" data-edclose="note:' + editNoteIdx + '" style="flex:1">Simpan & Tutup</button></div></div></div>';
+    }
     notesHtml = '<section class="panel"><h2>' + (S.edit ? 'Notes' : 'Trip notes') + '</h2>' +
       (noteRows ? '<ul class="list">' + noteRows + '</ul>' : '<p class="empty">No notes yet.</p>') +
-      '<div class="addbar"><button class="btn sm sign" type="button" data-add="note">+ Add note</button></div></section>';
+      '<div class="addbar"><button class="btn sm sign" type="button" data-add="note">+ Add note</button></div>' + noteModal + '</section>';
     var stayHtml;
     if (S.edit) {
       stayHtml = days.map(function (d) {
@@ -1701,7 +1710,7 @@ var SAMPLE = {"name":"December 2026","limiterUid":null,"days":[{"id":"d1","name"
         else if (d.rm === 'mem') { x.members = keep(x.members); delete S.editKeys['mem:' + d.id]; }
         else if (d.rm === 'pay') x.payments = keep(x.payments);
         else if (d.rm === 'exp') x.expenses = keep(x.expenses);
-        else if (d.rm === 'note') { x.notes = x.notes.concat(x.packNotes); x.packNotes = []; x.notes.splice(+d.id, 1); }
+        else if (d.rm === 'note') { x.notes = x.notes.concat(x.packNotes); x.packNotes = []; x.notes.splice(+d.id, 1); delete S.editKeys['note:' + d.id]; }
         else if (d.rm === 'row') { var dy = findDay(x, d.did); if (dy) dy.rows = keep(dy.rows); delete S.editKeys['row:' + d.id]; }
       }, true, 'Deleted.');
       return;
